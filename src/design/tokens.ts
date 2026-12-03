@@ -114,6 +114,9 @@ export const type = {
  *  (a max-width at the value, a min-width one above it). */
 export const breakpoints = { narrow: 480, phone: 640, menu: 760, stack: 900, wide: 1100 } as const;
 
+/** Corner radii: panels set into the ground, and fully rounded buttons and chips. */
+export const radii = { panel: '16px', pill: '999px' } as const;
+
 /** Motion: durations and the one easing curve. */
 export const motion = { fast: '0.2s', base: '0.45s', slow: '0.7s', ease: 'cubic-bezier(0.2, 0.7, 0, 1)' } as const;
 
@@ -121,6 +124,7 @@ export const scalesCss = `:root{${[
   ...space.map((v, i) => `--space-${i + 1}:${v}px`),
   ...Object.entries(rules).map(([k, v]) => `--rule-${k}:${v}`),
   ...Object.entries(type).map(([k, v]) => `--type-${k}:${v}`),
+  ...Object.entries(radii).map(([k, v]) => `--radius-${k}:${v}`),
   ...Object.entries(motion).map(([k, v]) => `--motion-${k}:${v}`),
 ].join(';')}}`;
 

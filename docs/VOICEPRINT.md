@@ -26,8 +26,11 @@ Each step is one pull request with a Vercel preview; nothing merges without the 
 
 1. Content refresh on the old design. **Merged 28 Nov 2026 (#16).**
 2. SmartCP case study. **Merged 3 Dec 2026 (#17).**
-3. **Foundations (this step):** colour tokens, Archivo as the body face, the icon, share cards, the design check and `/system/`. The page layouts are unchanged, so the site reads as the old structure in the new colours and type.
-4. Home page: the hero with the headline wave and the illustrative call, the live signal line, then work, experience, capabilities, principles and contact.
+3. Foundations. **Merged 3 Dec 2026 (#18).** Colour tokens, Archivo as the body face, the icon, share cards, the design check and `/system/`. The page layouts are unchanged, so the site reads as the old structure in the new colours and type.
+4. **Home page (this step):** the hero is rebuilt around the headline wave (`WaveHeadline.astro`), the illustrative call (`CallPanel.astro`) and the signal strip (`SignalStrip.astro`); the facts run as one band under it, the primary button is the one coral fill, and statuses are flat pills. The sections below the hero keep their layout: in the new colours and type they already read as part of the system.
+   - The wave never moves the layout: each letter keeps its resting box and its neighbours are shifted with transforms, so layout shift stays at zero.
+   - The orchestrated moment lasts under five seconds and then stops, so no pause control is needed (WCAG 2.2.2); pointer movement and Replay are the visitor's own actions.
+   - The 220 px portrait beside the facts is gone from the home page; the 88 px face beside the name shows at every width.
 5. Case study pages: reading layout, figures, the illustrative call and margin notes.
 6. The remaining pages: CV on screen, contact, privacy, the not-found page.
 7. Checks and handover: accessibility, reduced motion, phones, load speed and print; plan documents closed.

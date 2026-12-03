@@ -1,0 +1,189 @@
+---
+// The headline as a voice (docs/VOICEPRINT.md). A wave of width and weight passes through
+// the letters once when the page loads, as if the sentence were spoken, then rests as a
+// still voiceprint; after that the letters answer the pointer.
+//
+// Nothing here moves the layout: each letter keeps the box it has at rest, the wider
+// glyph overflows it, and the letters after it are moved with a transform. Under reduced
+// motion only the still voiceprint is shown. Without JavaScript it is a plain headline.
+interface Props {
+  /** One string per line of the set headline. */
+  lines: string[];
+}
+
+const { lines } = Astro.props;
+---
+
+<h1 class="display headline wave" aria-label={lines.join(' ')} data-wave>
+  {/* Kept on one line each: stray whitespace would become spaces inside the headline. */}
+  <span aria-hidden="true">{lines.map((line, i) => (<Fragment><span class="ln" style={`--i: ${i}`}>{line.split(' ').map((word, w) => (<Fragment>{w > 0 ? ' ' : ''}<span class="w">{[...word].map((c) => (<span class="ch">{c}</span>))}</span></Fragment>))}</span>{' '}</Fragment>))}</span>
+</h1>
+
+<style>
+  /* Words stay whole when a line wraps on a phone. */
+  .w {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* --e is how far the wave has lifted this letter, 0 to 1; the script sets it. */
+  .ch {
+    display: inline-block;
+    /* Lifted letters reach the full signal colour before the crest, so the mix spends
+       little time in the muddy middle between ink and coral. */
+    color: color-mix(in oklab, var(--signal) calc(min(var(--e, 0) * 1.5, 1) * 100%), var(--ink));
+  }
+
+  /* The widest, heaviest state, used once to measure each letter. */
+  .wave.peak .ch {
+    font-stretch: 104%;
+    font-weight: 900;
+  }
+</style>
+
+<script>
+  const REST = { stretch: 72, weight: 700 };
+  const PEAK = { stretch: 104, weight: 900 };
+  const SPREAD = 2.4; // letters either side that the wave lifts
+  const PASS = 3200; // ms for the wave to cross the headline: under five seconds, then it stops
+
+  const gauss = (d: number) => Math.exp(-(d * d) / (2 * SPREAD * SPREAD));
+
+  function setup() {
+    const head = document.querySelector<HTMLElement>('[data-wave]');
+    if (!head || head.dataset.ready) return;
+    head.dataset.ready = 'true';
+
+    const letters = [...head.querySelectorAll<HTMLElement>('.ch')];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Where the voiceprint rests: the middle of the middle line.
+    const lines = [...head.querySelectorAll('.ln')].map((ln) => ln.querySelectorAll('.ch').length);
+    const mid = Math.floor(lines.length / 2);
+    const restAt = lines.slice(0, mid).reduce((a, b) => a + b, 0) + lines[mid] / 2;
+
+    let extra: number[] = []; // px each letter grows at the peak
+    let row: number[] = []; // which wrapped line each letter sits on
+    let room: number[] = []; // per line, how much of the wave fits before the edge (0 to 1)
+    let last: number[] = [];
+
+    function measure() {
+      for (const l of letters) l.removeAttribute('style');
+      last = letters.map(() => -1);
+      const size = parseFloat(getComputedStyle(head!).fontSize);
+      const rest = letters.map((l) => l.getBoundingClientRect().width);
+      head!.classList.add('peak');
+      const peak = letters.map((l) => l.getBoundingClientRect().width);
+      head!.classList.remove('peak');
+      extra = peak.map((p, i) => Math.max(0, p - rest[i]));
+
+      const tops = letters.map((l) => Math.round(l.getBoundingClientRect().top));
+      const order = [...new Set(tops)];
+      row = tops.map((t) => order.indexOf(t));
+      // The wave must not push a line past the hero's edge: scale it down where a line is nearly full.
+      const edge = (head!.parentElement ?? head!).getBoundingClientRect().right;
+      room = order.map((_, r) => {
+        const idx = letters.map((_, i) => i).filter((i) => row[i] === r);
+        const right = letters[idx[idx.length - 1]].getBoundingClientRect().right;
+        let widest = 0;
+        for (let a = 0; a < idx.length; a++) {
+          let sum = 0;
+          for (let b = a; b < Math.min(idx.length, a + 6); b++) sum += extra[idx[b]];
+          widest = Math.max(widest, sum);
+        }
+        return widest ? Math.max(0, Math.min(1, (edge - right - 4) / widest)) : 0;
+      });
+      // Fix each letter's box at its resting width, in em so it follows the fluid type size.
+      letters.forEach((l, i) => (l.style.width = `${(rest[i] / size).toFixed(4)}em`));
+    }
+
+    function paint(lift: (i: number) => number) {
+      let shift = 0;
+      let line = -1;
+      letters.forEach((l, i) => {
+        if (row[i] !== line) {
+          line = row[i];
+          shift = 0;
+        }
+        const e = Math.max(0, Math.min(1, lift(i)));
+        const w = e * room[line];
+        const key = Math.round(e * 100) * 10000 + Math.round(shift * 10);
+        if (key !== last[i]) {
+          last[i] = key;
+          l.style.setProperty('font-stretch', `${(REST.stretch + (PEAK.stretch - REST.stretch) * w).toFixed(1)}%`);
+          l.style.fontWeight = `${Math.round(REST.weight + (PEAK.weight - REST.weight) * e)}`;
+          l.style.transform = shift ? `translateX(${shift.toFixed(1)}px)` : '';
+          l.style.setProperty('--e', e.toFixed(2));
+        }
+        shift += extra[i] * w;
+      });
+    }
+
+    const resting = (i: number) => 0.7 * gauss(i - restAt);
+
+    let raf = 0;
+    let started = 0;
+    let passing = false;
+    let hover = -1;
+    let held = 0; // how strongly the pointer's letter is lifted, easing back to 0
+
+    function frame(now: number) {
+      const p = passing ? (now - started) / PASS : 1;
+      if (p >= 1) passing = false;
+      const centre = -4 + (letters.length + 8) * p;
+      const settle = passing ? 0 : Math.min(1, (now - started - PASS) / 600);
+      if (hover < 0) held *= 0.9;
+      paint((i) => {
+        const spoken = passing ? gauss(i - centre) * (0.85 + 0.15 * Math.sin(i * 1.7 + now / 110)) : 0;
+        const pointed = held > 0.01 ? held * gauss(i - hover) : 0;
+        return Math.max(spoken, pointed, resting(i) * settle);
+      });
+      raf = passing || settle < 1 || held > 0.01 ? requestAnimationFrame(frame) : 0;
+    }
+
+    function play() {
+      if (still || !head!.isConnected) return;
+      started = performance.now();
+      passing = true;
+      if (!raf) raf = requestAnimationFrame(frame);
+    }
+
+    measure();
+    if (still) paint(resting);
+    else {
+      head.addEventListener('pointermove', (e) => {
+        const i = letters.indexOf(e.target as HTMLElement);
+        if (i < 0) return;
+        hover = i;
+        held = 1;
+        if (!raf) {
+          if (!started) started = performance.now() - PASS - 600;
+          raf = requestAnimationFrame(frame);
+        }
+      });
+      head.addEventListener('pointerleave', () => (hover = -1));
+      document.addEventListener('voiceprint:play', play);
+    }
+
+    // Type size is fluid and lines rewrap, so measure again when the width changes.
+    let width = innerWidth;
+    addEventListener('resize', () => {
+      if (innerWidth === width || !head.isConnected) return;
+      width = innerWidth;
+      measure();
+      if (still || !raf) paint(still || started ? resting : () => 0);
+    });
+    // The web font may arrive after the first measure.
+    document.fonts?.ready.then(() => {
+      if (!head.isConnected || passing) return;
+      measure();
+      paint(still || started ? resting : () => 0);
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    setup();
+    // Speak the headline once, after the page has settled.
+    if (document.querySelector('[data-wave]'))
+      window.setTimeout(() => document.dispatchEvent(new CustomEvent('voiceprint:play')), 700);
+  });
+</script>
