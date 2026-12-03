@@ -5,6 +5,9 @@ import WorkRow from '../components/WorkRow.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Years from '../components/Years.astro';
 import Portrait from '../components/Portrait.astro';
+import CallPanel from '../components/CallPanel.astro';
+import SignalStrip from '../components/SignalStrip.astro';
+import WaveHeadline from '../components/WaveHeadline.astro';
 import { homeGraph } from '../lib/schema';
 import { getRepos, pushedOn } from '../lib/github';
 import Quote from '../components/Quote.astro';
@@ -52,14 +55,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
   <MarginRow index={0} hideLabel headed>
     <Fragment slot="label">Intro</Fragment>
     <div class="hero">
-      <h1 class="display headline">
-        {/* The space keeps the words apart for screen readers and the phone layout below. */}
-        {profile.headline.map((line, i) => (
-          <Fragment>
-            <span class="ln" style={`--i: ${i}`}>{line}</span>{' '}
-          </Fragment>
-        ))}
-      </h1>
+      <WaveHeadline lines={profile.headline} />
       <div class="identity-row">
         <Portrait crop="face" width={88} class="face" />
         <p class="identity">
@@ -73,7 +69,6 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
       </p>
       <!-- Who, available for what, when and how to reach: one glanceable block. -->
       <div class="facts">
-        <Portrait crop="full" width={220} class="figure" />
         <dl class="fact-list">
           {
             parts ? (
@@ -108,6 +103,8 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
       <!-- Not faded: the largest text block on a phone must paint at once (LCP). -->
       <p class="lede">{profile.lede}</p>
       <p class="mono muted where">{profile.location}</p>
+      <CallPanel class="call" />
+      <SignalStrip class="strip" />
     </div>
   </MarginRow>
 
@@ -273,7 +270,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     padding-bottom: var(--space-4);
   }
 
-  .headline {
+  .hero :global(.headline) {
     font-size: var(--type-display);
     max-width: 20ch;
   }
@@ -328,10 +325,6 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     max-width: 36em;
   }
 
-  .facts :global(.figure) {
-    display: none;
-  }
-
   .fact-list {
     margin: 0;
     border-top: 1.5px solid var(--ink);
@@ -361,17 +354,33 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     font-size: var(--type-mono-s);
   }
 
-  /* Wide screens: the portrait and the facts take the empty right of the hero. */
+  .hero :global(.call) {
+    margin-top: var(--space-7);
+  }
+
+  .hero :global(.strip) {
+    margin-top: var(--space-7);
+  }
+
+  /* The wave may widen a line a little; it must never widen the page. */
+  .hero {
+    overflow-x: clip;
+  }
+
+  /* Wide screens: the illustrative call sits beside the introduction, and the facts
+     run as one band beneath them. */
   @media (min-width: 1100px) {
     .hero {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 220px;
-      grid-template-rows: auto auto auto auto auto 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+      /* The call is taller than the introduction: the last text row takes the slack. */
+      grid-template-rows: auto auto auto auto 1fr;
       column-gap: var(--space-9);
     }
 
-    .headline {
+    .hero :global(.headline) {
       grid-column: 1 / -1;
+      grid-row: 1;
     }
 
     .identity-row,
@@ -381,25 +390,52 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
       grid-column: 1;
     }
 
-    .facts {
+    .identity-row {
+      grid-row: 2;
+    }
+
+    .actions {
+      grid-row: 3;
+    }
+
+    .lede {
+      grid-row: 4;
+    }
+
+    .where {
+      grid-row: 5;
+    }
+
+    .hero :global(.call) {
       grid-column: 2;
-      grid-row: 2 / -1;
+      grid-row: 2 / 6;
+      align-self: start;
+    }
+
+    .facts {
+      grid-column: 1 / -1;
+      grid-row: 6;
+      max-width: none;
       margin-top: var(--space-7);
     }
 
-    .identity-row :global(.face) {
-      display: none;
+    .hero :global(.strip) {
+      grid-column: 1 / -1;
+      grid-row: 7;
     }
 
-    .facts :global(.figure) {
-      display: block;
-      width: 220px;
-      margin-bottom: var(--space-5);
+    .fact-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--space-7);
+      border-bottom: 1px solid var(--line);
     }
 
     .fact-list > div {
       grid-template-columns: minmax(0, 1fr);
+      align-content: start;
       gap: 2px;
+      border-bottom: 0;
     }
   }
 
@@ -416,6 +452,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     min-height: 44px;
     padding: 0 var(--space-5);
     border: 1px solid var(--ink);
+    border-radius: var(--radius-pill);
     color: var(--ink);
     font: 500 var(--type-mono) var(--font-mono);
     text-transform: uppercase;
@@ -424,11 +461,12 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
   }
 
   .action.primary {
-    background: var(--ink);
-    color: var(--bg);
+    border-color: var(--signal);
+    background: var(--signal);
+    color: var(--signal-ink);
   }
 
-  /* Buttons invert ink and paper; blue is for text links only (FIX_PLAN D12). */
+  /* The primary action is the one coral fill on the page; the others invert ink and ground. */
   @media (hover: hover) {
     .action:hover {
       background: var(--ink);
@@ -436,8 +474,9 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     }
 
     .action.primary:hover {
-      background: var(--bg);
-      color: var(--ink);
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--bg);
     }
   }
 
@@ -447,7 +486,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
   }
 
   .action.primary:active {
-    outline: 2px solid var(--bg);
+    outline: 2px solid var(--signal-ink);
     outline-offset: -2px;
   }
 

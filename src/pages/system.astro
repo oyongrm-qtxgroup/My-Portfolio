@@ -85,7 +85,7 @@ const cssVar = Object.fromEntries(Object.entries(cssName).map(([t, v]) => [t, `v
     <Fragment slot="label">03 <br />Parts</Fragment>
     <div class="parts">
       <div>
-        <p class="label">Status stamps</p>
+        <p class="label">Statuses</p>
         <p class="stamps">
           <Stamp status="live" index={0} />
           <Stamp status="shipped" index={1} />
@@ -116,10 +116,11 @@ const cssVar = Object.fromEntries(Object.entries(cssName).map(([t, v]) => [t, `v
   <MarginRow index={4} ruled>
     <Fragment slot="label">04 <br />Motion</Fragment>
     <ul class="prose list">
-      <li>The signal line draws down each row on load.</li>
-      <li>Headlines set line by line, 90 ms apart; stamps press in last.</li>
+      <li>On the home page a wave of width and weight crosses the headline once, as if it were spoken, while the signal strip under the hero moves; both then hold still. The whole moment lasts under five seconds.</li>
+      <li>After that the headline’s letters answer the pointer, and “Replay” on the illustrative call plays the moment again.</li>
+      <li>The signal line draws down each row on load; statuses fade in last.</li>
       <li>Rows rise as they scroll into view, where the browser supports it.</li>
-      <li>Everything is switched off under “reduce motion”.</li>
+      <li>Everything is switched off under “reduce motion”: the headline shows a still voiceprint and “Replay” is not offered.</li>
     </ul>
   </MarginRow>
 
