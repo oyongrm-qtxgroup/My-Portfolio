@@ -343,7 +343,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     gap: var(--space-3);
     align-items: baseline;
     padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
   }
 
   .fact-list dd {
@@ -425,18 +425,18 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
 
   .action.primary {
     background: var(--ink);
-    color: var(--paper);
+    color: var(--bg);
   }
 
   /* Buttons invert ink and paper; blue is for text links only (FIX_PLAN D12). */
   @media (hover: hover) {
     .action:hover {
       background: var(--ink);
-      color: var(--paper);
+      color: var(--bg);
     }
 
     .action.primary:hover {
-      background: var(--paper);
+      background: var(--bg);
       color: var(--ink);
     }
   }
@@ -447,7 +447,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
   }
 
   .action.primary:active {
-    outline: 2px solid var(--paper);
+    outline: 2px solid var(--bg);
     outline-offset: -2px;
   }
 
@@ -469,7 +469,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     flex-direction: column;
     gap: var(--space-3);
     padding: 28px var(--space-5) var(--space-7);
-    border-right: 1px solid var(--rule);
+    border-right: 1px solid var(--line);
   }
 
   .figures > div:first-child {
@@ -581,7 +581,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     gap: var(--space-1) var(--space-5);
     align-items: baseline;
     padding: var(--space-4) 0;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--line);
   }
 
   .repo-name {
@@ -614,7 +614,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     gap: var(--space-5);
     align-items: baseline;
     padding: var(--space-8) 0;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
   }
 
   .principle-title {
@@ -644,7 +644,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     gap: var(--space-5);
     align-items: baseline;
     padding: var(--space-4) 0;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
   }
 
   .role-org {
@@ -695,7 +695,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
 
   /* The P.S.: a quiet last row after the sign-off, its label in the margin's red. */
   :global(.ps-row > .mar) {
-    color: var(--margin);
+    color: var(--signal);
     font-weight: 500;
   }
 
@@ -793,7 +793,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     .figures > div + div {
       padding: var(--space-4) 0;
       border-right: 0;
-      border-bottom: 1px solid var(--rule);
+      border-bottom: 1px solid var(--line);
     }
 
     .figures > div:last-child {

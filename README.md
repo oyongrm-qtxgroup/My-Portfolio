@@ -2,9 +2,10 @@
 
 Personal site and CV of Raymundo Oyong, AI and automation engineer.
 
-**Status: being rebuilt.** The code on `main` is the previous React/Three.js version (kept for rollback). The new site is an "engineering logbook": plain paper, black ink, one blue accent, a red notebook margin. It leads with skills (what I can do, with proof), backed by three project pages, a few working principles, and a CV generated from the same content.
+**Status: live, and being restyled.** The site leads with the work and what it proves: four project pages, the experience behind them, a capabilities grid, a few working principles, and a CV generated from the same content. Its look is moving from the "engineering logbook" it launched with to Voiceprint: a petrol ground, one coral signal colour, and type that behaves like a voice.
 
-- Plan, phases and decisions: [`docs/REDESIGN_PLAN.md`](docs/REDESIGN_PLAN.md)
+- The current design direction and its steps: [`docs/VOICEPRINT.md`](docs/VOICEPRINT.md)
+- The original rebuild plan, phases and decisions: [`docs/REDESIGN_PLAN.md`](docs/REDESIGN_PLAN.md)
 - Approved designs (snapshots of the design canvas): [`docs/design/`](docs/design/)
 - How the content is written: [`docs/content/WRITING.md`](docs/content/WRITING.md)
 

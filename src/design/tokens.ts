@@ -1,50 +1,76 @@
 // Single source of truth for colour tokens. Base.astro renders these as CSS
 // custom properties; the /system page computes contrast from the same values.
+//
+// Voiceprint, in Petrol and coral (chosen by the owner, 28 Nov 2026): a deep sea-green
+// ground and one warm signal colour. `accent` is that colour as text (links, labels);
+// `signal` is the same colour as a line or a fill, with `signalInk` for text set on a
+// signal fill. Both pass WCAG AA as text on the ground in each theme. The two themes keep their stored names,
+// `paper` (light) and `night` (dark), so a visitor's saved choice still applies.
 
 export const palettes = {
   paper: {
-    paper: '#F6F6F3',
-    ink: '#141413',
-    ink2: '#56564F',
-    rule: '#D8D8D2',
-    accent: '#1D3FD8',
-    margin: '#C8322A',
+    bg: '#EAF3F1',
+    surface: '#FFFFFF',
+    ink: '#082B2F',
+    ink2: '#44696A',
+    line: '#C5D6D2',
+    accent: '#C43A1C',
+    signal: '#C43A1C',
+    signalInk: '#FFFFFF',
   },
   night: {
-    paper: '#131412',
-    ink: '#ECEBE6',
-    ink2: '#A9A8A1',
-    rule: '#2E2F2B',
-    accent: '#93A8FF',
-    margin: '#E0604F',
+    bg: '#062A2E',
+    surface: '#041E21',
+    ink: '#EAF7F4',
+    ink2: '#9CC6C0',
+    line: '#24494D',
+    accent: '#FF8A66',
+    signal: '#FF8A66',
+    signalInk: '#2A0A00',
   },
+} as const;
+
+/** What a printed page uses, whichever theme is on screen: black ink on white paper,
+ *  as the CV has always printed. The new look is for screens. */
+export const printPalette = {
+  bg: '#F6F6F3',
+  surface: '#FFFFFF',
+  ink: '#141413',
+  ink2: '#56564F',
+  line: '#D8D8D2',
+  accent: '#1D3FD8',
+  signal: '#C8322A',
+  signalInk: '#FFFFFF',
 } as const;
 
 export type Mode = keyof typeof palettes;
 export type Token = keyof (typeof palettes)['paper'];
 
-const cssName: Record<Token, string> = {
-  paper: '--paper',
+export const cssName: Record<Token, string> = {
+  bg: '--bg',
+  surface: '--surface',
   ink: '--ink',
   ink2: '--ink-2',
-  rule: '--rule',
+  line: '--line',
   accent: '--accent',
-  margin: '--margin',
+  signal: '--signal',
+  signalInk: '--signal-ink',
 };
 
-function declarations(mode: Mode): string {
-  const p = palettes[mode];
+function declarations(p: Record<Token, string>, scheme: 'light' | 'dark'): string {
   const vars = (Object.keys(p) as Token[]).map((t) => `${cssName[t]}:${p[t]}`).join(';');
-  return `${vars};color-scheme:${mode === 'night' ? 'dark' : 'light'}`;
+  return `${vars};color-scheme:${scheme}`;
 }
 
 // No-JS visitors get the OS preference; with JS the bootstrap script sets data-theme.
-// Print is always paper, whichever theme is on screen.
+// Print always uses the print palette, whichever theme is on screen.
+const light = declarations(palettes.paper, 'light');
+const dark = declarations(palettes.night, 'dark');
 const colourCss = [
-  `:root,:root[data-theme="paper"]{${declarations('paper')}}`,
-  `:root[data-theme="night"]{${declarations('night')}}`,
-  `@media (prefers-color-scheme:dark){:root:not([data-theme]){${declarations('night')}}}`,
-  `@media print{:root,:root[data-theme],:root:not([data-theme]){${declarations('paper')}}}`,
+  `:root,:root[data-theme="paper"]{${light}}`,
+  `:root[data-theme="night"]{${dark}}`,
+  `@media (prefers-color-scheme:dark){:root:not([data-theme]){${dark}}}`,
+  `@media print{:root,:root[data-theme],:root:not([data-theme]){${declarations(printPalette, 'light')}}}`,
 ].join('\n');
 
 // ── Scales (DESIGN_PLAN Step 7: new components use these from day one; the old

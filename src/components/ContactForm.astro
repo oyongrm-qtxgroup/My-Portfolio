@@ -327,20 +327,20 @@ const siteKey =
   }
 
   [aria-invalid='true'] {
-    border-bottom-color: var(--margin);
+    border-bottom-color: var(--signal);
   }
 
   /* The field to fix keeps its error colour while focused, plus a focus outline. */
   [aria-invalid='true']:focus-visible {
     padding-bottom: 8.5px;
-    border-bottom: 3px solid var(--margin);
-    outline: 2px solid var(--margin);
+    border-bottom: 3px solid var(--signal);
+    outline: 2px solid var(--signal);
     outline-offset: 4px;
   }
 
   .err {
     font: var(--type-mono)/1.5 var(--font-mono);
-    color: var(--margin);
+    color: var(--signal);
   }
 
   .err:empty {
@@ -374,7 +374,7 @@ const siteKey =
     padding: 0 var(--space-4);
     border: 1px solid var(--ink);
     background: var(--ink);
-    color: var(--paper);
+    color: var(--bg);
     font: var(--type-mono-s) var(--font-mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -384,13 +384,13 @@ const siteKey =
   /* Buttons invert ink and paper; blue is for text links only (FIX_PLAN D12). */
   @media (hover: hover) {
     .send:hover {
-      background: var(--paper);
+      background: var(--bg);
       color: var(--ink);
     }
   }
 
   .send:active {
-    outline: 2px solid var(--paper);
+    outline: 2px solid var(--bg);
     outline-offset: -2px;
   }
 
@@ -399,7 +399,7 @@ const siteKey =
   .send:disabled,
   .send:disabled:hover {
     background: var(--ink);
-    color: var(--paper);
+    color: var(--bg);
     cursor: progress;
   }
 
@@ -459,7 +459,7 @@ const siteKey =
   @media (hover: hover) {
     .again:hover {
       background: var(--ink);
-      color: var(--paper);
+      color: var(--bg);
     }
   }
 
@@ -490,7 +490,7 @@ const siteKey =
   }
 
   .failed {
-    color: var(--margin);
+    color: var(--signal);
   }
 
   .failed[hidden] {

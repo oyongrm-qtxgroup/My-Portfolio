@@ -31,6 +31,7 @@ const keepCompounds = (text: string) => text.split(/(\S+-\S+)/);
 <Base
   title={`CV — ${profile.name}`}
   description={`CV of ${profile.name}, ${profile.title}: experience, skills, education and certifications.`}
+  serif
 >
   <article class="cv">
     <MarginRow index={0}>
@@ -195,6 +196,13 @@ const keepCompounds = (text: string) => text.split(/(\S+-\S+)/);
 </Base>
 
 <style>
+  /* The CV reads in the serif on screen and prints in it, so the PDF never changes
+     with the site's look. Everything inside inherits the swap. */
+  .cv {
+    --font-body: var(--font-serif);
+    font-family: var(--font-body);
+  }
+
   /* Screen only: the PDF lists experience, not repositories. */
   .cv-code {
     padding: var(--space-1) 0 var(--space-5);
@@ -251,7 +259,7 @@ const keepCompounds = (text: string) => text.split(/(\S+-\S+)/);
 
   .cv-head :global(.cv-timeline) {
     margin-top: var(--space-6);
-    border-top: var(--rule-hair) solid var(--rule);
+    border-top: var(--rule-hair) solid var(--line);
   }
 
   /* Pinned to the bottom of the margin column for as long as the CV is on screen;
@@ -275,7 +283,7 @@ const keepCompounds = (text: string) => text.split(/(\S+-\S+)/);
       left: 0;
       width: calc(var(--margin-col) - var(--space-6));
       padding: var(--space-2) 0;
-      background: var(--paper);
+      background: var(--bg);
       border-top: var(--rule-firm) solid var(--ink);
       font-size: var(--type-mono-s);
       line-height: 1.4;
@@ -308,7 +316,7 @@ const keepCompounds = (text: string) => text.split(/(\S+-\S+)/);
 
   .cv-org-block {
     padding: var(--space-6) 0;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
   }
 
   .cv-org-block:last-child {

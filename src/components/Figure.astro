@@ -183,23 +183,23 @@ const noteTop = (box: Box) => 12 + box.title.length * TYPE.title * TYPE.lineGap;
 
   /* The only red in a figure: the dotted path taken when something fails (DS7). */
   .fail .fig-line {
-    stroke: var(--margin);
+    stroke: var(--signal);
     stroke-width: var(--rule-firm);
     stroke-dasharray: 1 5;
     stroke-linecap: round;
   }
 
   .fail .fig-head {
-    fill: var(--margin);
+    fill: var(--signal);
   }
 
   .fig-label {
     font: var(--type-mono-xs) var(--font-mono);
-    fill: var(--margin);
+    fill: var(--signal);
   }
 
   .fig-n circle {
-    fill: var(--paper);
+    fill: var(--bg);
     stroke: var(--ink);
     stroke-width: var(--rule-fine);
   }
@@ -245,7 +245,7 @@ const noteTop = (box: Box) => 12 + box.title.length * TYPE.title * TYPE.lineGap;
   .key.fail::before {
     height: 0;
     border: 0;
-    border-top: var(--rule-firm) dotted var(--margin);
+    border-top: var(--rule-firm) dotted var(--signal);
     vertical-align: 3px;
   }
 </style>

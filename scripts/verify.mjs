@@ -5,6 +5,7 @@
 // The contact action and Turnstile are mocked in the browser; the real action is
 // exercised on the Vercel preview.
 // Usage: node scripts/verify.mjs [screenshot-dir]
+import { palettes } from '../src/design/tokens.ts';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -708,7 +709,7 @@ try {
       }));
     const after = await state();
     if (after.theme !== 'night' || after.checked !== 'night') failures.push(`${tag}: Night didn't apply (${JSON.stringify(after)})`);
-    if (after.chrome?.toUpperCase() !== '#131412') failures.push(`${tag}: theme-color is ${after.chrome}`);
+    if (after.chrome?.toUpperCase() !== palettes.night.bg.toUpperCase()) failures.push(`${tag}: theme-color is ${after.chrome}`);
     await p.locator('.inline-nav a[href="/cv/"]').click();
     await p.waitForURL('**/cv/');
     await p.waitForTimeout(300);

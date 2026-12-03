@@ -9,8 +9,8 @@ interface Props {
 
 const { name } = Astro.props;
 const choices = [
-  { value: 'paper', label: 'Paper' },
-  { value: 'night', label: 'Night' },
+  { value: 'paper', label: 'Light' },
+  { value: 'night', label: 'Dark' },
   { value: 'auto', label: 'Auto' },
 ];
 ---
@@ -83,7 +83,7 @@ const choices = [
   .seg:has(input:checked) {
     background: var(--ink);
     border-color: var(--ink);
-    color: var(--paper);
+    color: var(--bg);
   }
 
   .seg:has(input:focus-visible) {
