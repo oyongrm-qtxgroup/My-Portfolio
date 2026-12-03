@@ -80,6 +80,17 @@ const choices = [
     justify-content: center;
   }
 
+  /* One fully rounded control: the end segments carry the curve. */
+  .seg:first-of-type {
+    border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+    padding-left: var(--space-4);
+  }
+
+  .seg:last-of-type {
+    border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    padding-right: var(--space-4);
+  }
+
   .seg:has(input:checked) {
     background: var(--ink);
     border-color: var(--ink);

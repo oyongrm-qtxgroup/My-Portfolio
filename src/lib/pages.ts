@@ -2,7 +2,7 @@
 import { getProfile, getSkills, getWork } from './content';
 
 /** The privacy notice's "Last updated" (shown on the page and in the sitemap). */
-export const PRIVACY_UPDATED = new Date('2026-10-24T00:00:00Z');
+export const PRIVACY_UPDATED = new Date('2026-12-03T00:00:00Z');
 
 export interface PublicPage {
   /** URL path with a trailing slash. */
