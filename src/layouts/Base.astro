@@ -22,6 +22,8 @@ interface Props {
   ogType?: 'website' | 'article';
   /** The page ends in a ContactSet, so the footer drops its contact links (DESIGN_PLAN call 1). */
   slimFooter?: boolean;
+  /** The CV is the one page set in the serif, so only it preloads that font. */
+  serif?: boolean;
 }
 
 const {
@@ -30,6 +32,7 @@ const {
   noindex = false,
   jsonLd,
   slimFooter = false,
+  serif = false,
   ogType = 'website',
 } = Astro.props;
 
@@ -55,7 +58,7 @@ const image = new URL(await ogImageFor(Astro.url.pathname), Astro.site);
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- Set from the active theme by the bootstrap below, so the browser chrome matches. -->
-    <meta name="theme-color" content={palettes.paper.paper} />
+    <meta name="theme-color" content={palettes.paper.bg} />
     <link rel="sitemap" href="/sitemap.xml" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <meta name="color-scheme" content="light dark" />
@@ -64,12 +67,12 @@ const image = new URL(await ogImageFor(Astro.url.pathname), Astro.site);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
+    {serif && <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />}
     <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
     <style is:inline set:html={tokensCss} />
     <script
       is:inline
-      define:vars={{ PAPER_DAY: palettes.paper.paper, PAPER_NIGHT: palettes.night.paper }}
+      define:vars={{ PAPER_DAY: palettes.paper.bg, PAPER_NIGHT: palettes.night.bg }}
     >
       // Applies the saved theme before first paint. 'auto' follows the OS.
       // Also marks the page as scripted, so the phone header renders in its final shape.

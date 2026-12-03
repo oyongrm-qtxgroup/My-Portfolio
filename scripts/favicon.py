@@ -47,8 +47,8 @@ for n in names:
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {TILE} {TILE}">
   <style>
-    .p {{ fill: #F6F6F3 }} .i {{ fill: #141413 }} .m {{ fill: #C8322A }}
-    @media (prefers-color-scheme: dark) {{ .p {{ fill: #131412 }} .i {{ fill: #ECEBE6 }} .m {{ fill: #E0604F }} }}
+    .p {{ fill: #EAF3F1 }} .i {{ fill: #082B2F }} .m {{ fill: #C43A1C }}
+    @media (prefers-color-scheme: dark) {{ .p {{ fill: #062A2E }} .i {{ fill: #EAF7F4 }} .m {{ fill: #FF8A66 }} }}
   </style>
   <rect class="p" width="{TILE}" height="{TILE}" rx="3"/>
   <rect class="m" x="{RULE_X - 1}" y="3" width="2" height="{TILE - 6}"/>

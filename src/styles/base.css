@@ -1,9 +1,11 @@
-/* Logbook base styles. Colour tokens come from src/design/tokens.ts. */
+/* Base styles for Voiceprint. Colour tokens come from src/design/tokens.ts. */
 
 :root {
   --font-display: 'Archivo Variable', 'Archivo Fallback Narrow', 'Archivo Fallback Avenir',
     'Archivo Fallback Roboto', 'Archivo Fallback Arial', sans-serif-condensed, sans-serif;
-  --font-body: 'Source Serif 4 Variable', 'Source Serif Fallback Georgia', 'Source Serif Fallback Noto',
+  --font-body: 'Archivo Variable', 'Archivo Text Fallback', system-ui, sans-serif;
+  /* The CV keeps its serif on screen and in the PDF (src/pages/cv.astro). */
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif Fallback Georgia', 'Source Serif Fallback Noto',
     'Source Serif Fallback Times', Georgia, serif;
   --font-mono: 'IBM Plex Mono', 'Plex Mono Fallback', 'Plex Mono Fallback Noto', ui-monospace, monospace;
   --max: 1240px;
@@ -27,9 +29,10 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
+  font-stretch: 100%;
   font-size: var(--type-body);
   line-height: 1.5;
   font-optical-sizing: auto;
@@ -76,7 +79,7 @@ a {
 
 ::selection {
   background: var(--accent);
-  color: var(--paper);
+  color: var(--bg);
 }
 
 button {
@@ -177,7 +180,7 @@ button {
   z-index: 10;
   padding: var(--space-3) var(--space-4);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--bg);
   font: 500 var(--type-mono) var(--font-mono);
   text-decoration: none;
 }
@@ -186,7 +189,7 @@ button {
   top: 12px;
 }
 
-/* A logbook row: label in the margin column, content to the right of the red line. */
+/* A row: label in the margin column, content to the right of the signal line. */
 .row {
   display: grid;
   grid-template-columns: var(--margin-col) minmax(0, 1fr);
@@ -195,7 +198,7 @@ button {
 }
 
 .row + .row {
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--line);
 }
 
 .row.ruled {
@@ -215,7 +218,7 @@ button {
   bottom: 0;
   /* Whole pixels: 1.5px rounded to 1 or 2 depending on the screen. */
   width: 2px;
-  background: var(--margin);
+  background: var(--signal);
 }
 
 .row > .body {
@@ -240,7 +243,7 @@ button {
     bottom: 0;
     left: calc(var(--pad) + var(--margin-col) - 2px);
     width: 2px;
-    background: var(--margin);
+    background: var(--signal);
   }
 }
 
@@ -267,7 +270,7 @@ button {
 }
 
 .stamp[data-status='in-progress'] {
-  color: var(--margin);
+  color: var(--signal);
 }
 
 .stamp[data-status='handed-over'] {
@@ -276,7 +279,7 @@ button {
 
 /* The 404's mark: an error, so margin red (DESIGN_PLAN DS7). */
 .stamp[data-status='no-entry'] {
-  color: var(--margin);
+  color: var(--signal);
   border-width: 2px;
 }
 

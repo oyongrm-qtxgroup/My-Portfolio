@@ -29,7 +29,7 @@ export const GET: APIRoute = async ({ props }) => {
   const { tone, crop, width, format } = props as Variant;
   const { left, top, width: w, height: h } = CROPS[crop];
   let image = sharp(master(tone)).extract({ left, top, width: w, height: h }).resize({ width });
-  if (format === 'jpg') image = image.flatten({ background: palettes.paper.paper }).jpeg({ quality: 82, mozjpeg: true });
+  if (format === 'jpg') image = image.flatten({ background: palettes.paper.bg }).jpeg({ quality: 82, mozjpeg: true });
   else if (format === 'avif') image = image.avif({ quality: 60, effort: 6 });
   else image = image.webp({ quality: 80, alphaQuality: 90 });
   const body = await image.toBuffer();

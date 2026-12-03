@@ -23,8 +23,8 @@
   font-family: 'Archivo Variable';
   font-style: normal;
   font-display: optional;
-  font-weight: 500 700;
-  font-stretch: 72% 85%;
+  font-weight: 400 900;
+  font-stretch: 72% 112%;
   src: url('../assets/fonts/archivo-subset.woff2') format('woff2-variations');
 }
 
@@ -34,6 +34,29 @@
   font-display: swap;
   font-weight: 400 600;
   src: url('../assets/fonts/source-serif-4-subset.woff2') format('woff2-variations');
+}
+
+/* Body text falls back to the system's Arial-shaped face, scaled to Archivo's normal
+   width (average advance 98.6% of Arial's, measured 3 Dec 2026). */
+@font-face {
+  font-family: 'Archivo Text Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'),
+    local('LiberationSans');
+  size-adjust: 98.6%;
+  ascent-override: 89%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Archivo Text Fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Neue Bold'), local('Helvetica-Bold'),
+    local('Liberation Sans Bold'), local('LiberationSans-Bold');
+  size-adjust: 98.6%;
+  ascent-override: 89%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
 }
 
 /* Metric-matched fallbacks: one family per local font, because each needs its own

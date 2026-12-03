@@ -3,45 +3,42 @@ import Base from '../layouts/Base.astro';
 import MarginRow from '../components/MarginRow.astro';
 import Stamp from '../components/Stamp.astro';
 import Figure from '../components/Figure.astro';
-import { palettes, contrast, wcagLevel, motion, rules, space, type, breakpoints, type Token } from '../design/tokens';
+import { palettes, cssName, contrast, wcagLevel, motion, rules, space, type, breakpoints, type Token } from '../design/tokens';
 
 // Reference page for the design system (noindex). Mirrors docs/design/System.dc.html
 // and renders from the live tokens, so it also shows Night mode correctly.
 const swatches: { token: Token; name: string; use: string }[] = [
-  { token: 'paper', name: 'Paper', use: 'Ground' },
+  { token: 'bg', name: 'Ground', use: 'Page ground: petrol at night, pale sea-green by day' },
+  { token: 'surface', name: 'Surface', use: 'Panels set into the ground' },
   { token: 'ink', name: 'Ink', use: 'Body, headings' },
   { token: 'ink2', name: 'Ink 2', use: 'Dates, labels, control borders' },
-  { token: 'rule', name: 'Rule', use: 'Decorative row dividers only' },
-  { token: 'accent', name: 'Ballpoint', use: 'Links only' },
-  { token: 'margin', name: 'Margin red', use: 'Margin line, errors, “In progress”, failure paths in figures' },
+  { token: 'line', name: 'Line', use: 'Decorative row dividers only' },
+  { token: 'accent', name: 'Coral, as text', use: 'Links and labels' },
+  { token: 'signal', name: 'Coral, as signal', use: 'The signal line, errors, “In progress”, failure paths in figures' },
+  { token: 'signalInk', name: 'Signal ink', use: 'Text set on a coral fill' },
 ];
 
 const rows = swatches
-  .filter((s) => s.token !== 'paper')
+  .filter((s) => s.token !== 'bg' && s.token !== 'surface')
   .map((s) => {
-    const day = contrast(palettes.paper[s.token], palettes.paper.paper);
-    const night = contrast(palettes.night[s.token], palettes.night.paper);
-    return { ...s, day, night, decorative: s.token === 'rule' };
+    // Signal ink is measured on the coral fill it sits on; everything else on the ground.
+    const on = (mode: 'paper' | 'night') => (s.token === 'signalInk' ? palettes[mode].signal : palettes[mode].bg);
+    const day = contrast(palettes.paper[s.token], on('paper'));
+    const night = contrast(palettes.night[s.token], on('night'));
+    return { ...s, day, night, decorative: s.token === 'line' };
   });
 
 const fmt = (n: number) => n.toFixed(1);
-const cssVar: Record<Token, string> = {
-  paper: 'var(--paper)',
-  ink: 'var(--ink)',
-  ink2: 'var(--ink-2)',
-  rule: 'var(--rule)',
-  accent: 'var(--accent)',
-  margin: 'var(--margin)',
-};
+const cssVar = Object.fromEntries(Object.entries(cssName).map(([t, v]) => [t, `var(${v})`])) as Record<Token, string>;
 ---
 
 <Base title="Design system — Raymundo Oyong" noindex>
   <MarginRow>
     <Fragment slot="label">Index</Fragment>
-    <h1 class="display page-title">Logbook — system sheet</h1>
+    <h1 class="display page-title">Voiceprint — system sheet</h1>
     <p class="lede">
       The parts the site is built from. Colours and contrast below are computed from the same tokens
-      the pages use; switch the theme in the footer to see Night.
+      the pages use; switch the theme in the footer to see the other one.
     </p>
   </MarginRow>
 
@@ -55,8 +52,8 @@ const cssVar: Record<Token, string> = {
       </div>
       <div>
         <p class="sample serif">Aa 26</p>
-        <p class="label">Source Serif 4 · optical size</p>
-        <p class="note">Everything you read. 18–23 px, 1.5 line height.</p>
+        <p class="label">Archivo · normal width · 400</p>
+        <p class="note">Everything you read. 18–23 px, 1.5 line height. The CV alone keeps Source Serif 4.</p>
       </div>
       <div>
         <p class="sample mono-sample">24.10</p>
@@ -119,7 +116,7 @@ const cssVar: Record<Token, string> = {
   <MarginRow index={4} ruled>
     <Fragment slot="label">04 <br />Motion</Fragment>
     <ul class="prose list">
-      <li>The red margin line draws down each row on load.</li>
+      <li>The signal line draws down each row on load.</li>
       <li>Headlines set line by line, 90 ms apart; stamps press in last.</li>
       <li>Rows rise as they scroll into view, where the browser supports it.</li>
       <li>Everything is switched off under “reduce motion”.</li>
@@ -138,12 +135,12 @@ const cssVar: Record<Token, string> = {
     <Fragment slot="label">06 <br />Access <br />WCAG 2.2 AA</Fragment>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Contrast table">
       <table>
-        <caption class="label">Contrast against paper, measured from the tokens</caption>
+        <caption class="label">Contrast against the ground, measured from the tokens (signal ink against the coral fill)</caption>
         <thead>
           <tr>
             <th scope="col">Token</th>
-            <th scope="col">Paper</th>
-            <th scope="col">Night</th>
+            <th scope="col">Light</th>
+            <th scope="col">Dark</th>
             <th scope="col">Used for</th>
           </tr>
         </thead>
@@ -308,7 +305,7 @@ const cssVar: Record<Token, string> = {
     gap: var(--space-3);
     align-items: baseline;
     padding: var(--space-3) 0;
-    border-block: 1px solid var(--rule);
+    border-block: 1px solid var(--line);
     font-size: var(--type-body-s);
   }
 
@@ -353,7 +350,7 @@ const cssVar: Record<Token, string> = {
   td {
     text-align: left;
     padding: var(--space-2) var(--space-3) var(--space-2) 0;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
     font-weight: 400;
   }
 

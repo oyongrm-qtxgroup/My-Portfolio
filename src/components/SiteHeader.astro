@@ -146,7 +146,7 @@ const ariaCurrent = (l: (typeof links)[number]) =>
     position: relative;
     z-index: 15;
     top: 0;
-    background: var(--paper);
+    background: var(--bg);
     transition: transform 0.25s var(--ease-out);
     display: flex;
     flex-wrap: wrap;
@@ -231,7 +231,7 @@ const ariaCurrent = (l: (typeof links)[number]) =>
     display: flex;
     flex-direction: column;
     padding: var(--space-2) var(--pad) var(--space-6);
-    background: var(--paper);
+    background: var(--bg);
     overflow-y: auto;
     text-transform: none;
     letter-spacing: normal;
@@ -249,7 +249,7 @@ const ariaCurrent = (l: (typeof links)[number]) =>
     gap: var(--space-4);
     min-height: 56px;
     padding: var(--space-2) 0;
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--line);
   }
 
   .sheet-no {
@@ -346,7 +346,7 @@ const ariaCurrent = (l: (typeof links)[number]) =>
       top: 0;
       left: var(--pad);
       right: var(--pad);
-      background: var(--paper);
+      background: var(--bg);
     }
 
     /* The gutter either side of the pinned header stays paper. */
@@ -355,7 +355,7 @@ const ariaCurrent = (l: (typeof links)[number]) =>
       position: absolute;
       z-index: -1;
       inset: 0 calc(-1 * var(--pad));
-      background: var(--paper);
+      background: var(--bg);
     }
   }
 

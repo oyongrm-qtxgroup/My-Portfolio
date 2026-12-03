@@ -143,7 +143,7 @@
   .meta > div {
     padding: 8pt 10pt 2pt !important;
     border-bottom: 0 !important;
-    border-right: 1px solid var(--rule) !important;
+    border-right: 1px solid var(--line) !important;
   }
 
   .meta > div:first-child {
