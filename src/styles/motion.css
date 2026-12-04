@@ -71,6 +71,11 @@
 @supports (animation-timeline: view()) {
   .reveal {
     animation: rise linear both;
+  }
+
+  /* The timeline sits in a rule of its own: in one rule the build folds it into the
+     `animation` shorthand, which browsers reject, and nothing animates at all. */
+  :root .reveal {
     animation-timeline: view();
     animation-range: entry 0% entry 35%;
   }

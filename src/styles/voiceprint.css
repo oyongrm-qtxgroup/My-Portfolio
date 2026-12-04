@@ -15,7 +15,10 @@ body {
 
 /* ── The light behind everything ─────────────────────────── */
 
-/* Three slow lights: the voice (coral), the machine (cyan) and the violet between. */
+/* Three slow lights, laid out the way the hero's ribbons run: the voice (coral) comes in
+   from the left, passes through violet low in the middle, and reaches the machine (cyan)
+   on the right, behind the call. They are the glow those ribbons give off, so they sit at
+   the ribbons' height and never in a corner by themselves. */
 .aurora {
   position: fixed;
   inset: 0;
@@ -29,30 +32,31 @@ body {
   width: 60vmax;
   height: 60vmax;
   border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.34;
+  filter: blur(100px);
+  opacity: 0.24;
   animation: drift 26s ease-in-out infinite alternate;
 }
 
 .aurora i:nth-child(1) {
-  top: -24vmax;
-  left: -14vmax;
+  top: 24vh;
+  left: -30vmax;
   background: radial-gradient(closest-side, var(--signal), transparent);
 }
 
 .aurora i:nth-child(2) {
-  top: 8vmax;
-  right: -26vmax;
+  top: 2vh;
+  right: -24vmax;
   background: radial-gradient(closest-side, var(--cool), transparent);
+  opacity: 0.3;
   animation-duration: 34s;
   animation-direction: alternate-reverse;
 }
 
 .aurora i:nth-child(3) {
-  top: 62vmax;
-  left: 18vmax;
+  top: 48vh;
+  left: 24vw;
   background: radial-gradient(closest-side, var(--mid), transparent);
-  opacity: 0.26;
+  opacity: 0.2;
   animation-duration: 42s;
 }
 
@@ -61,9 +65,10 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.4px);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 11%, transparent) 1px, transparent 1.4px);
   background-size: 30px 30px;
-  mask-image: linear-gradient(to bottom, var(--ink), transparent 85%);
+  /* Strongest behind the ribbons, gone by the edges of the screen. */
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, var(--ink), transparent);
 }
 
 :root[data-theme='paper'] .aurora i {
@@ -72,7 +77,7 @@ body {
 
 @keyframes drift {
   to {
-    transform: translate3d(9vmax, 6vmax, 0) scale(1.18);
+    transform: translate3d(6vmax, -4vmax, 0) scale(1.15);
   }
 }
 
@@ -290,6 +295,11 @@ a.chip {
 @supports (animation-timeline: view()) {
   .enter {
     animation: enter linear both;
+  }
+
+  /* The timeline sits in a rule of its own: in one rule the build folds it into the
+     `animation` shorthand, which browsers reject, and nothing animates at all. */
+  :root .enter {
     animation-timeline: view();
     animation-range: entry 0% entry 42%;
   }
