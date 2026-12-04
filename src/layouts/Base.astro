@@ -103,8 +103,8 @@ const image = new URL(await ogImageFor(Astro.url.pathname), Astro.site);
           } catch {
             motion = null;
           }
-          if (motion !== 'on' && motion !== 'off')
-            motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) motion = 'off';
+          else if (motion !== 'off') motion = 'on';
           if (!root.dataset.motion) root.dataset.motion = motion;
           document
             .querySelector('meta[name="theme-color"]')

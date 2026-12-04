@@ -2,7 +2,7 @@
 
 Personal site and CV of Raymundo Oyong, AI and automation engineer.
 
-**Status: live, and being restyled.** The site leads with the work and what it proves: four project pages, the experience behind them, a capabilities grid, a few working principles, and a CV generated from the same content. Its look is moving from the "engineering logbook" it launched with to Voiceprint: a petrol ground, one coral signal colour, and type that behaves like a voice.
+**Status: live.** The site leads with the work and what it proves: four project pages, the experience behind them, a capabilities grid, a few working principles, and a CV generated from the same content. Its look is Voiceprint: a near-black ground lit by coral and cyan, glass panels, animated pictures of each project, and a headline that behaves like a voice.
 
 - The current design direction and its steps: [`docs/VOICEPRINT.md`](docs/VOICEPRINT.md)
 - The original rebuild plan, phases and decisions: [`docs/REDESIGN_PLAN.md`](docs/REDESIGN_PLAN.md)
@@ -24,7 +24,7 @@ npm install
 npm run dev            # local dev server
 npm run build          # static build into dist/
 npm run check          # type check
-npm run lint:design    # fail on template-look patterns (gradients, shadows, glass, buzzwords)
+npm run lint:design    # fail on colours or type sizes outside the tokens, and on buzzwords
 npm run lint:denylist  # fail on confidential names (DENYLIST env var)
 npm run verify         # after build: axe + layout checks + screenshots: npm run verify -- ./shots
 npm run cv:pdf         # after build: render public/raymundo-oyong-cv.pdf, then build again to ship it

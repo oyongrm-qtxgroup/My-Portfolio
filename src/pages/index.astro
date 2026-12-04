@@ -72,7 +72,8 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
       <BuildPanel skills={skills} class="call" />
     </div>
     <!-- Who, available for what, when and how to reach: one glanceable band. -->
-    <dl class="facts glass">
+    <div class="facts glass">
+      <dl class="fact-list">
       <div>
         <dt class="label">{parts ? 'Open to' : 'Availability'}</dt>
         <dd>{openTo}</dd>
@@ -91,8 +92,9 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
           <a href={`mailto:${profile.email}`} class="accent target">{profile.email}</a>
         </dd>
       </div>
+      </dl>
       <p class="mono muted checked">Availability checked {checked}</p>
-    </dl>
+    </div>
   </section>
 
   <MarginRow index={1}>
@@ -103,8 +105,8 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
           const project = workById.get(f.work.id);
           return (
             <div class="figure-cell glass enter" data-lit>
-              <dd class="figure-value lit tabular">{f.value}</dd>
               <dt class="fig-label">{f.label}</dt>
+              <dd class="figure-value lit tabular">{f.value}</dd>
               {project && (
                 <dd class="mono fig-source">
                   <a href={`/work/${project.id}/`} class="fig-link">
@@ -264,19 +266,20 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     align-self: flex-start;
     gap: var(--space-3);
     min-height: 34px;
-    padding: 0 var(--space-4);
+    padding: var(--space-2) var(--space-4);
     margin-bottom: var(--space-6);
     border: 1px solid var(--glass-line);
     border-radius: var(--radius-pill);
     background: var(--glass);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    font: 500 var(--type-mono)/1 var(--font-mono);
+    font: 500 var(--type-mono)/1.3 var(--font-mono);
     letter-spacing: 0.04em;
     color: var(--ink);
   }
 
   .live-dot {
+    flex: none;
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -367,11 +370,15 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
   }
 
   .facts {
+    margin: var(--space-8) 0 0;
+    padding: var(--space-5) var(--space-6);
+  }
+
+  .fact-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4) var(--space-7);
-    margin: var(--space-8) 0 0;
-    padding: var(--space-5) var(--space-6);
+    margin: 0;
   }
 
   .facts dd {
@@ -385,16 +392,13 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
   }
 
   .checked {
+    margin-top: var(--space-4);
     font-size: var(--type-mono-s);
   }
 
   @media (min-width: 901px) {
-    .facts {
+    .fact-list {
       grid-template-columns: 1.6fr 0.6fr 1fr;
-    }
-
-    .checked {
-      grid-column: 1 / -1;
     }
   }
 
@@ -413,7 +417,9 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     padding: var(--space-7) var(--space-6);
   }
 
+  /* The label comes first in the markup (a term, then its value); the value shows first. */
   .figure-value {
+    order: -1;
     margin: 0;
     align-self: flex-start;
     font: 800 var(--type-display)/0.95 var(--font-display);

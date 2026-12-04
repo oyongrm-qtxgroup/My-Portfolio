@@ -123,15 +123,10 @@ try {
         );
         if (money) failures.push(`${tag}: a currency symbol or amount is in the worked shift`);
 
-        // A project's glyph is drawn from the same spec as a figure on its page.
+        // Every case study opens with its project's picture (docs/VOICEPRINT.md, second pass).
         if (route.startsWith('/work/')) {
-          const glyph = await page.evaluate(() => {
-            const g = document.querySelector('.cs-glyph svg[data-glyph]');
-            const figs = [...document.querySelectorAll('svg[data-figure]')].map((f) => [f.dataset.figure, f.dataset.boxes]);
-            return g && { key: g.dataset.glyph, boxes: g.dataset.boxes, match: figs.some(([k, n]) => k === g.dataset.glyph && n === g.dataset.boxes) };
-          });
-          if (!glyph) failures.push(`${tag}: no project glyph`);
-          else if (!glyph.match) failures.push(`${tag}: the glyph doesn't match a figure on the page`);
+          const picture = await page.evaluate(() => !!document.querySelector('.cs-picture svg'));
+          if (!picture) failures.push(`${tag}: no project picture`);
         }
 
         // Figures: margin red only on failure paths (DS7), never on a box or plain edge.
@@ -347,46 +342,45 @@ try {
     await ctx.close();
   }
 
-  // Proof grid (DESIGN_PLAN Step 13): every dot links to something that exists, every
-  // case study's "Skills shown" tag lands on a grid row, and the table has headers.
+  // Capabilities (docs/VOICEPRINT.md, second pass; it carries what the proof grid did):
+  // every area is a panel with at least one link to work that shows it, every such link
+  // lands somewhere, and every case study's "Skills shown" tag lands on a panel.
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const p = await ctx.newPage();
     await p.goto(BASE + '/', { waitUntil: 'networkidle' });
-    const grid = await p.evaluate(() => {
-      const table = document.querySelector('.proof-grid table');
-      return {
-        rows: [...document.querySelectorAll('.proof-grid tbody tr')].map((tr) => tr.id),
-        colHeads: table?.querySelectorAll('thead th[scope="col"]').length ?? 0,
-        rowHeads: table?.querySelectorAll('tbody th[scope="row"]').length ?? 0,
-        dots: [...document.querySelectorAll('.proof-grid a.mark')].map((a) => ({
-          href: a.getAttribute('href'),
-          name: a.getAttribute('aria-label'),
-          ok: a.getAttribute('href').startsWith('#') ? !!document.getElementById(a.getAttribute('href').slice(1)) : null,
-        })),
-      };
-    });
-    if (grid.rows.length < 10 || grid.rowHeads !== grid.rows.length || grid.colHeads < 5)
-      failures.push(`proof grid: ${grid.rows.length} rows, ${grid.rowHeads} row headers, ${grid.colHeads} column headers`);
-    for (const d of grid.dots) {
-      if (!/^Shown in /.test(d.name ?? '')) failures.push(`proof grid: dot to ${d.href} has no accessible name`);
-      if (d.ok === false) failures.push(`proof grid: dot to ${d.href} lands nowhere`);
-      if (d.ok === null && (await fetch(BASE + d.href)).status !== 200) failures.push(`proof grid: dot to ${d.href} is broken`);
+    const grid = await p.evaluate(() => ({
+      panels: [...document.querySelectorAll('.caps .cap')].map((c) => ({ id: c.id, links: c.querySelectorAll('.where a').length })),
+      links: [...document.querySelectorAll('.caps .where a')].map((a) => ({
+        href: a.getAttribute('href'),
+        ok: a.getAttribute('href').startsWith('#') ? !!document.getElementById(a.getAttribute('href').slice(1)) : null,
+      })),
+    }));
+    if (grid.panels.length < 10) failures.push(`capabilities: only ${grid.panels.length} panels`);
+    for (const c of grid.panels) if (!c.id || !c.links) failures.push(`capabilities: panel "${c.id}" links to no work`);
+    const checked = new Set();
+    for (const d of grid.links) {
+      if (checked.has(d.href)) continue;
+      checked.add(d.href);
+      if (d.ok === false) failures.push(`capabilities: link to ${d.href} lands nowhere`);
+      if (d.ok === null && (await fetch(BASE + d.href)).status !== 200) failures.push(`capabilities: link to ${d.href} is broken`);
     }
+    const ids = grid.panels.map((c) => c.id);
     for (const route of ['/work/jayne-bandy-ai/', '/work/ziaris/', '/work/sap-automation/', '/work/smartcp/']) {
       await p.goto(BASE + route, { waitUntil: 'networkidle' });
       const tags = await p.$$eval('.tags a', (as) => as.map((a) => a.getAttribute('href')));
       if (!tags.length) failures.push(`${route}: no "Skills shown" tags`);
       for (const href of tags)
-        if (!href.startsWith('/#') || !grid.rows.includes(href.slice(2)))
-          failures.push(`${route}: skill tag ${href} is not a proof-grid row`);
+        if (!href.startsWith('/#') || !ids.includes(href.slice(2)))
+          failures.push(`${route}: skill tag ${href} is not a capability panel`);
     }
     await ctx.close();
   }
 
   // Career timeline (DESIGN_PLAN Step 14): every role's segment is as long as its dates,
-  // across on wide screens and down on phones, on the home page and /cv/.
-  for (const [route, width] of [['/', 1440], ['/', 390], ['/cv/', 1440], ['/cv/', 390]]) {
+  // across on wide screens and down on phones, on /cv/ (the home page shows the roles as
+  // a lit list instead since the second pass).
+  for (const [route, width] of [['/cv/', 1440], ['/cv/', 390]]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const p = await ctx.newPage();
     await p.goto(BASE + route, { waitUntil: 'networkidle' });
@@ -424,43 +418,34 @@ try {
     await ctx.close();
   }
 
-  // Wide screens (DESIGN_PLAN Step 15): one margin rule from 1100 px, on the row line's
-  // x, on whole device pixels at 1x, 1.5x and 2x, down to the window bottom on a short
-  // page; none below 1100 px.
-  for (const [width, dpr] of [[1024, 1], [1100, 1], [1440, 1], [1440, 1.5], [1920, 2]]) {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: dpr });
+  // Motion (docs/VOICEPRINT.md, second pass; WCAG 2.2.2): what loops can be paused from
+  // the footer and the choice survives a reload; under reduced motion it starts paused
+  // and the switch is not offered.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const p = await ctx.newPage();
-    for (const route of ['/', '/privacy/']) {
-      await p.goto(BASE + route, { waitUntil: 'networkidle' });
-      const r = await p.evaluate(() => {
-        const wrap = document.querySelector('.wrap');
-        const cs = getComputedStyle(wrap, '::before');
-        if (cs.content === 'none' || cs.display === 'none') return { on: false };
-        const box = wrap.getBoundingClientRect();
-        const mar = document.querySelector('.row > .mar').getBoundingClientRect();
-        return {
-          on: true,
-          left: box.left + parseFloat(cs.left),
-          width: parseFloat(cs.width),
-          rowLine: mar.right - 2,
-          bottom: box.top + parseFloat(cs.top) + box.height,
-        };
-      });
-      const tag = `margin rule ${route} @${width}×${dpr}`;
-      if (width < 1100) {
-        if (r.on) failures.push(`${tag}: shown below 1100 px`);
-        continue;
-      }
-      if (!r.on) {
-        failures.push(`${tag}: missing`);
-        continue;
-      }
-      if (Math.abs(r.left - r.rowLine) > 0.01) failures.push(`${tag}: at x ${r.left}, row line at ${r.rowLine}`);
-      for (const v of [r.left * dpr, r.width * dpr])
-        if (Math.abs(v - Math.round(v)) > 0.01) failures.push(`${tag}: not on whole device pixels (${v})`);
-      if (r.bottom < 900 - 0.5) failures.push(`${tag}: stops at ${Math.round(r.bottom)} px, short of the window`);
+    await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+    const state = () => p.evaluate(() => document.documentElement.dataset.motion);
+    if ((await state()) !== 'on') failures.push(`motion: starts as "${await state()}", not on`);
+    const button = p.locator('footer [data-motion-switch]');
+    if (!(await button.isVisible())) failures.push('motion: no "Pause motion" switch in the footer');
+    else {
+      await button.click();
+      if ((await state()) !== 'off' || (await button.getAttribute('aria-pressed')) !== 'true')
+        failures.push('motion: the switch did not pause motion');
+      const paused = await p.evaluate(() => getComputedStyle(document.querySelector('.aurora i')).animationPlayState);
+      if (paused !== 'paused') failures.push(`motion: the background light is ${paused} after pausing`);
+      await p.reload({ waitUntil: 'networkidle' });
+      if ((await state()) !== 'off') failures.push('motion: the paused choice did not survive a reload');
     }
     await ctx.close();
+    const still = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    const q = await still.newPage();
+    await q.goto(BASE + '/', { waitUntil: 'networkidle' });
+    if ((await q.evaluate(() => document.documentElement.dataset.motion)) !== 'off')
+      failures.push('motion: not paused under reduced motion');
+    if (await q.locator('footer [data-motion-switch]').isVisible()) failures.push('motion: the switch shows under reduced motion');
+    await still.close();
   }
 
   // Share cards and icons (DESIGN_PLAN Step 16): every page's og:image and every icon

@@ -27,6 +27,10 @@
     cursor: pointer;
   }
 
+  .motion-switch[hidden] {
+    display: none;
+  }
+
   .motion-dot {
     width: 8px;
     height: 8px;
@@ -43,6 +47,8 @@
 
 <script>
   function bind() {
+    // Under reduced motion everything stays still and the switch is not offered.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     for (const button of document.querySelectorAll<HTMLButtonElement>('[data-motion-switch]')) {
       if (button.dataset.ready) continue;
       button.dataset.ready = 'true';

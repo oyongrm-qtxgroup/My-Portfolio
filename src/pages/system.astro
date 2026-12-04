@@ -8,24 +8,27 @@ import { palettes, cssName, contrast, wcagLevel, motion, rules, space, type, bre
 // Reference page for the design system (noindex). Mirrors docs/design/System.dc.html
 // and renders from the live tokens, so it also shows Night mode correctly.
 const swatches: { token: Token; name: string; use: string }[] = [
-  { token: 'bg', name: 'Ground', use: 'Page ground: petrol at night, pale sea-green by day' },
-  { token: 'surface', name: 'Surface', use: 'Panels set into the ground' },
+  { token: 'bg', name: 'Ground', use: 'Page ground: near-black at night, pale grey by day' },
+  { token: 'surface', name: 'Surface', use: 'What glass panels are tinted with' },
   { token: 'ink', name: 'Ink', use: 'Body, headings' },
-  { token: 'ink2', name: 'Ink 2', use: 'Dates, labels, control borders' },
-  { token: 'line', name: 'Line', use: 'Decorative row dividers only' },
+  { token: 'ink2', name: 'Ink 2', use: 'Dates, labels, secondary text' },
+  { token: 'line', name: 'Line', use: 'Decorative dividers only' },
   { token: 'accent', name: 'Coral, as text', use: 'Links and labels' },
-  { token: 'signal', name: 'Coral, as signal', use: 'The signal line, errors, “In progress”, failure paths in figures' },
+  { token: 'signal', name: 'Coral, as signal', use: 'The voice: the primary button, live dots, errors, failure paths in figures' },
   { token: 'signalInk', name: 'Signal ink', use: 'Text set on a coral fill' },
+  { token: 'cool', name: 'Cyan', use: 'The machine: system actions, links on cards, glow' },
+  { token: 'mid', name: 'Violet', use: 'Only inside a gradient, between coral and cyan' },
+  { token: 'shadow', name: 'Shadow', use: 'What a raised panel casts' },
 ];
 
 const rows = swatches
-  .filter((s) => s.token !== 'bg' && s.token !== 'surface')
+  .filter((s) => !['bg', 'surface', 'shadow'].includes(s.token))
   .map((s) => {
     // Signal ink is measured on the coral fill it sits on; everything else on the ground.
     const on = (mode: 'paper' | 'night') => (s.token === 'signalInk' ? palettes[mode].signal : palettes[mode].bg);
     const day = contrast(palettes.paper[s.token], on('paper'));
     const night = contrast(palettes.night[s.token], on('night'));
-    return { ...s, day, night, decorative: s.token === 'line' };
+    return { ...s, day, night, decorative: s.token === 'line' || s.token === 'mid' };
   });
 
 const fmt = (n: number) => n.toFixed(1);
@@ -116,18 +119,17 @@ const cssVar = Object.fromEntries(Object.entries(cssName).map(([t, v]) => [t, `v
   <MarginRow index={4} ruled>
     <Fragment slot="label">04 <br />Motion</Fragment>
     <ul class="prose list">
-      <li>On the home page a wave of width and weight crosses the headline once, as if it were spoken, while the signal strip under the hero moves; both then hold still. The whole moment lasts under five seconds.</li>
-      <li>After that the headline’s letters answer the pointer, and “Replay” on the illustrative call plays the moment again.</li>
-      <li>The signal line draws down each row on load; statuses fade in last.</li>
-      <li>Rows rise as they scroll into view, where the browser supports it.</li>
-      <li>Everything is switched off under “reduce motion”: the headline shows a still voiceprint and “Replay” is not offered.</li>
+      <li>A light moves slowly behind every page, and on the home page ribbons of sound move behind the headline and swell where the pointer is.</li>
+      <li>The headline’s wave crosses once on load, then the letters answer the pointer.</li>
+      <li>Each project’s picture loops; panels rise in as they scroll into view, where the browser supports it.</li>
+      <li>“Pause motion” in the footer stops everything that loops. Under “reduce motion” it all starts still, the headline shows a still voiceprint, and the switch is not offered.</li>
     </ul>
   </MarginRow>
 
   <MarginRow index={5} ruled>
     <Fragment slot="label">05 <br />Never</Fragment>
     <p class="prose">
-      Gradients, glows, glass blur, drop shadows, rounded cards, neon accents, 3D globes, particles,
+      A colour that isn’t a token, light with no source in the content, 3D globes, particles,
       typing effects, custom cursors, emoji in headings, skill-percentage bars.
     </p>
   </MarginRow>

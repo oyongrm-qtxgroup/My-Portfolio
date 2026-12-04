@@ -88,56 +88,59 @@ body {
   animation-play-state: paused !important;
 }
 
-/* ── Page frame: sections, not ruled rows ─────────────────── */
+/* On screens only: a printed page keeps the plain ruled layout in print.css. */
+@media screen {
+  /* ── Page frame: sections, not ruled rows ─────────────────── */
 
-.wrap::before {
-  content: none;
-}
+  .wrap::before {
+    content: none;
+  }
 
-.row {
-  display: block;
-  padding-block: clamp(48px, 7vw, 104px);
-  scroll-margin-top: 72px;
-}
+  .row {
+    display: block;
+    padding-block: clamp(48px, 7vw, 104px);
+    scroll-margin-top: 72px;
+  }
 
-.row + .row,
-.row.ruled {
-  border-top: 0;
-}
+  .row + .row,
+  .row.ruled {
+    border-top: 0;
+  }
 
-/* The row's label becomes a small signal-lit caption above its content. */
-.row > .mar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0 0 var(--space-6);
-  color: var(--ink-2);
-}
+  /* The row's label becomes a small signal-lit caption above its content. */
+  .row > .mar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 0 var(--space-6);
+    color: var(--ink-2);
+  }
 
-.row > .mar::before {
-  content: '';
-  flex: none;
-  width: 28px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--spectrum);
-  box-shadow: 0 0 12px var(--signal);
-}
+  .row > .mar::before {
+    content: '';
+    flex: none;
+    width: 28px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--spectrum);
+    box-shadow: 0 0 12px var(--signal);
+  }
 
-.row > .mar::after {
-  content: none;
-}
+  .row > .mar::after {
+    content: none;
+  }
 
-.row > .mar br {
-  display: none;
-}
+  .row > .mar br {
+    display: none;
+  }
 
-.row > .mar:empty {
-  display: none;
-}
+  .row > .mar:empty {
+    display: none;
+  }
 
-.row > .body {
-  padding: 0;
+  .row > .body {
+    padding: 0;
+  }
 }
 
 /* ── Surfaces ─────────────────────────────────────────────── */
@@ -273,8 +276,7 @@ a.chip {
 
 /* Statuses on glass. */
 .stamp {
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-  border-color: var(--glass-line);
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 
 .stamp[data-status='live']::before {
@@ -313,9 +315,46 @@ a.chip {
   }
 }
 
+@media screen {
+  /* ── Case studies: figures and examples sit in glass; notes carry the cool light ── */
+
+  .fig-row > .fig,
+  .ledger-row > .body,
+  .transcript-row > .body {
+    padding: clamp(18px, 3vw, 36px);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius-panel);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: 0 30px 70px -40px var(--shadow);
+  }
+
+  .row.fig-row,
+  .row.ledger-row,
+  .row.transcript-row {
+    padding-block: var(--space-6);
+  }
+
+  .row.cs {
+    padding-block: clamp(32px, 5vw, 64px);
+  }
+
+  .sidenote {
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-left: 2px solid var(--cool);
+    border-radius: 0 var(--space-2) var(--space-2) 0;
+    background: color-mix(in srgb, var(--cool) 7%, transparent);
+    color: var(--ink);
+  }
+}
+
 @media print {
-  .aurora {
-    display: none;
+  .aurora,
+  .viz,
+  .voice-field {
+    display: none !important;
   }
 
   .glass {

@@ -4,6 +4,27 @@ Status: **built and live** (December 2026). The owner chose this direction on 27
 
 Review page with the working sketch and every colour pairing that was considered: https://claude.ai/artifact/MSFaNy7VYdsUmtuoimPAcx (private to the owner).
 
+## Second pass, 4 Dec 2026: light, glass and depth
+
+The first version shipped on 3 Dec and the owner found it still boring: it was the launch layout in new colours with one animated headline. The brief for the second pass, in his words and choices: immersive motion; glow, glass and depth; big visuals of the work; every section rebuilt; darker and more electric. He reviewed the home page as a working preview before anything was built further, and two of his comments shaped it: the background light must belong to the hero, and the top of the page must be about him, not one product.
+
+What the second pass is:
+
+| Topic | Decision |
+| --- | --- |
+| Colours | **Near-black with two lights.** Coral stays the signal, the colour of a human voice; cyan (`--cool`) is the machine's answer; violet (`--mid`) appears only inside a gradient between them. A light theme keeps the same roles on a pale ground. Values live only in `src/design/tokens.ts`. |
+| Light | Three slow lights behind every page (`.aurora`), laid out the way the hero's ribbons run: coral from the lower left, violet low in the middle, cyan on the right. The header has no band of its own at the top of a page; frosted glass fades in on scroll. |
+| Glass | Panels are translucent with a blurred backdrop, a hairline edge and a soft shadow (`.glass`); a light follows the pointer across panels marked `data-lit`. |
+| Motion | Continuous: the lights, the voice field behind the home headline (`VoiceField.astro`), each project's picture (`ProjectVisual.astro`). Once: the headline wave. On scroll: panels rise in. **"Pause motion" in the footer stops everything that loops** (WCAG 2.2.2); under reduced motion it all starts still and the switch is not offered. |
+| Home | Hero over the voice field with a "What I build" panel (`BuildPanel.astro`, the three lead areas, never one product); figures in spectrum type; projects as large cards with animated pictures (`WorkCard.astro`); experience as a lit list; capabilities as panels with links to the work that shows them (`CapabilityGrid.astro`, which carries what the proof grid did); proof, principles and contact as panels. |
+| Other pages | Case studies open with the project's picture; figures, examples and the meta strip sit in glass. The CV is one sheet of glass, still in its serif. The row frame (`MarginRow`) is now a full-width section with a small lit caption on every page. |
+| Print | Unchanged: the frame and glass are for screens (`@media screen`), so printed pages and the CV PDF keep the plain ruled layout and print palette. |
+| Checks | `lint:design` no longer bans gradients, shadows or blur; it still holds colours and type sizes to the tokens. `verify` checks the capability panels, the project pictures and the motion switch in place of the proof grid, glyphs and margin rule. |
+
+A bug found on the way: the build merged `animation-timeline` into the `animation` shorthand, which browsers reject, so no scroll-driven animation had ever run in production. Timelines now sit in a rule of their own (see the note in `motion.css`); keep them there.
+
+The sections below describe the first version; where they differ from this section, this section wins.
+
 ## The idea
 
 The lead skill is voice AI, so the type behaves like a voice. A wave of width and weight travels through the headline as if it were being spoken, and the letters answer the pointer. A signal line runs down every page where the notebook margin used to be. The hero shows an illustrative call with the system's actions visible, which is what the agents do.
@@ -33,7 +54,9 @@ The first four steps each had their own pull request. From the fifth on, at the 
    - The 220 px portrait beside the facts is gone from the home page; the 88 px face beside the name shows at every width.
 5. Everything else, in one pull request: the case study, CV, contact, privacy and not-found pages were reviewed in the new system and needed no layout changes. Every button and control is fully rounded, the phone menu's CV button is the coral fill, the illustrative call on the Jayne Bandy AI page sets what the system does in coral, and the privacy notice names the themes as the switch does (Light, Dark, Auto).
 
-## Left as it was, on purpose
+6. Second pass (above): rebuilt after the owner's review of a working preview, in one pull request.
+
+## Left as it was, on purpose (first version; superseded by the second pass)
 
 - The page structure below the home hero (work rows, timeline, proof grid, principles, contact) and the case study layout: in the new colours and type they read as part of the system.
 - Print: the CV PDF and printed case studies keep the black-on-white print palette.

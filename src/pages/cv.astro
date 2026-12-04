@@ -203,6 +203,24 @@ const keepCompounds = (text: string) => text.split(/(\S+-\S+)/);
     font-family: var(--font-body);
   }
 
+  /* On screen the CV is one sheet of glass, its sections close together like a document. */
+  @media screen {
+    .cv {
+      margin-block: var(--space-7) var(--space-9);
+      padding: clamp(16px, 4vw, 56px);
+      border: 1px solid var(--glass-line);
+      border-radius: var(--radius-panel);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: 0 30px 70px -40px var(--shadow);
+    }
+
+    .cv :global(.row) {
+      padding-block: var(--space-5);
+    }
+  }
+
   /* Screen only: the PDF lists experience, not repositories. */
   .cv-code {
     padding: var(--space-1) 0 var(--space-5);
