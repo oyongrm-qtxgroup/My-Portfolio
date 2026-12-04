@@ -10,6 +10,7 @@ import { ogImageFor } from '../lib/pages';
 import '../styles/fonts.css';
 import '../styles/base.css';
 import '../styles/motion.css';
+import '../styles/voiceprint.css';
 import '../styles/print.css';
 
 interface Props {
@@ -95,6 +96,16 @@ const image = new URL(await ogImageFor(Astro.url.pathname), Astro.site);
           const root = document.documentElement;
           root.dataset.theme = night ? 'night' : 'paper';
           root.dataset.themeChoice = choice;
+          // Continuous motion: on, unless the visitor paused it or asks for reduced motion.
+          let motion;
+          try {
+            motion = localStorage.getItem('motion');
+          } catch {
+            motion = null;
+          }
+          if (motion !== 'on' && motion !== 'off')
+            motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+          if (!root.dataset.motion) root.dataset.motion = motion;
           document
             .querySelector('meta[name="theme-color"]')
             ?.setAttribute('content', night ? PAPER_NIGHT : PAPER_DAY);
@@ -116,6 +127,8 @@ const image = new URL(await ogImageFor(Astro.url.pathname), Astro.site);
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <span class="ink-progress" aria-hidden="true" transition:persist="ink-progress"></span>
+    {/* The light behind every page (voiceprint.css). */}
+    <div class="aurora" aria-hidden="true" transition:persist="aurora"><i></i><i></i><i></i></div>
     <div class="wrap">
       <SiteHeader />
       <main id="main">
@@ -135,6 +148,19 @@ const image = new URL(await ogImageFor(Astro.url.pathname), Astro.site);
         clearTimeout(timer);
         bar()?.classList.remove('on');
       });
+
+      // A light follows the pointer across any panel marked data-lit (voiceprint.css).
+      document.addEventListener(
+        'pointermove',
+        (e) => {
+          const panel = (e.target as Element | null)?.closest?.<HTMLElement>('[data-lit]');
+          if (!panel) return;
+          const r = panel.getBoundingClientRect();
+          panel.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          panel.style.setProperty('--my', `${e.clientY - r.top}px`);
+        },
+        { passive: true },
+      );
     </script>
   </body>
 </html>

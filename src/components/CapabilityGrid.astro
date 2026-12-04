@@ -1,0 +1,136 @@
+---
+// Capabilities as panels (docs/VOICEPRINT.md, second pass): the three lead areas large,
+// the foundations beside them, each with links to the work that shows it. It carries
+// the same facts as the proof grid it replaces: a link where an area is written up.
+import type { Role, Skill, Work } from '../lib/content';
+
+interface Props {
+  skills: Skill[];
+  work: Work[];
+  roles: Role[];
+}
+
+const { skills, work, roles } = Astro.props;
+const title = new Map(work.map((w) => [w.id, w.data.title]));
+const org = new Map(roles.map((r) => [r.id, r.data.short]));
+
+function shown(s: Skill) {
+  const links = new Map<string, string>();
+  for (const p of s.data.proof) {
+    if (p.work) links.set(`/work/${p.work.id}/`, title.get(p.work.id) ?? p.work.id);
+    for (const r of p.where ?? []) links.set(`#role-${r.id}`, org.get(r.id) ?? r.id);
+  }
+  // One chip per name: several roles at one employer share a label, and the first is linked.
+  const seen = new Set<string>();
+  return [...links].map(([href, label]) => ({ href, label })).filter((l) => !seen.has(l.label) && seen.add(l.label));
+}
+
+const lead = skills.filter((s) => s.data.tier === 'lead');
+const rest = skills.filter((s) => s.data.tier !== 'lead');
+---
+
+<div class="caps">
+  <ul class="lead">
+    {
+      lead.map((s, i) => (
+        <li class="cap big glass enter" data-lit id={`skill-${s.id}`}>
+          <span class="no lit" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="cap-name">{s.data.name}</h3>
+          <p class="cap-line">{s.data.summary}</p>
+          <p class="where">
+            <span class="visually-hidden">Shown in: </span>
+            {shown(s).map((l) => (
+              <a href={l.href} class="chip">{l.label}</a>
+            ))}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  <ul class="rest">
+    {
+      rest.map((s) => (
+        <li class="cap glass enter" data-lit id={`skill-${s.id}`}>
+          <h3 class="cap-name small">{s.data.name}</h3>
+          <p class="cap-line small">{s.data.summary}</p>
+          <p class="where">
+            <span class="visually-hidden">Shown in: </span>
+            {shown(s).map((l) => (
+              <a href={l.href} class="chip">{l.label}</a>
+            ))}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .lead,
+  .rest {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rest {
+    margin-top: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  @media (min-width: 901px) {
+    .lead {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .cap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+  }
+
+  .cap.big {
+    padding: var(--space-7);
+    min-height: 300px;
+  }
+
+  .no {
+    font: 800 var(--type-title-l)/1 var(--font-display);
+    font-stretch: 76%;
+    align-self: flex-start;
+  }
+
+  .cap-name {
+    font-family: var(--font-display);
+    font-stretch: 78%;
+    font-weight: 700;
+    font-size: var(--type-title-m);
+    line-height: 1.05;
+  }
+
+  .cap-name.small {
+    font-size: var(--type-lead);
+  }
+
+  .cap-line {
+    font-size: var(--type-body-s);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .cap-line.small {
+    font-size: var(--type-ui);
+  }
+
+  .where {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-3);
+  }
+</style>

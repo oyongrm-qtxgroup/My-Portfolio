@@ -1,6 +1,6 @@
 // Fails the build if the site drifts from its design system (Voiceprint, docs/VOICEPRINT.md):
-// flat colour with one signal line, so no gradients, shadows or blur; every colour and
-// type size from the tokens; no template buzzwords.
+// every colour and type size comes from the tokens, every width query is a named
+// breakpoint, and the copy stays free of template buzzwords.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname, relative } from 'node:path';
 import { breakpoints } from '../src/design/tokens.ts';
@@ -9,15 +9,9 @@ const ROOT = new URL('..', import.meta.url).pathname;
 const SCAN = ['src'];
 const EXTS = new Set(['.astro', '.css', '.ts', '.md', '.mdx', '.yaml', '.yml', '.json']);
 
-const cssRules = [
-  [/linear-gradient\(/i, 'gradient'],
-  [/radial-gradient\(/i, 'gradient'],
-  [/conic-gradient\(/i, 'gradient'],
-  [/box-shadow\s*:(?!\s*none)/i, 'drop shadow'],
-  [/text-shadow\s*:(?!\s*none)/i, 'text shadow'],
-  [/backdrop-filter\s*:/i, 'glass blur'],
-  [/filter\s*:\s*blur\(/i, 'blur'],
-];
+// Gradients, glow and blur are part of the look since the second pass (docs/VOICEPRINT.md),
+// so nothing is banned by effect; what is held is where colours and sizes come from.
+const cssRules = [];
 
 const wordRules = [
   /\bpassionate\b/i,

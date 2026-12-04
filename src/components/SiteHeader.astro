@@ -146,7 +146,12 @@ const ariaCurrent = (l: (typeof links)[number]) =>
     position: relative;
     z-index: 15;
     top: 0;
-    background: var(--bg);
+    /* A band of frosted glass: the page's light shows through as it scrolls under. */
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--bg) 72%, transparent);
+    clip-path: inset(0 -100vmax);
     transition: transform 0.25s var(--ease-out);
     display: flex;
     flex-wrap: wrap;
@@ -154,7 +159,7 @@ const ariaCurrent = (l: (typeof links)[number]) =>
     align-items: center;
     gap: var(--space-2) var(--space-6);
     padding: 10px 0; /* sets the header's height (66 px), which scroll offsets assume */
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 1px solid var(--glass-line);
     font: 400 var(--type-mono) var(--font-mono);
     letter-spacing: 0.04em;
     text-transform: uppercase;

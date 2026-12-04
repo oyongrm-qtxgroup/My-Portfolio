@@ -1,0 +1,546 @@
+---
+// One animated picture per project (docs/VOICEPRINT.md, second pass): what the system
+// does, drawn as light. Illustrative only: no real screens, names or figures beyond
+// what the case study states. Decorative, so hidden from assistive technology; the
+// card or page around it says the same thing in words. Loops pause with the footer's
+// motion switch and under reduced motion.
+interface Props {
+  id: string;
+  class?: string;
+}
+
+const { id, class: className } = Astro.props;
+const known = ['jayne-bandy-ai', 'ziaris', 'smartcp', 'sap-automation'];
+const kind = known.includes(id) ? id : 'jayne-bandy-ai';
+
+// Voice bars between the caller and the agent.
+const bars = Array.from({ length: 14 }, (_, i) => ({ x: 118 + i * 9, h: 10 + Math.round(26 * Math.abs(Math.sin(i * 1.3 + 0.6))) }));
+// A fortnight of shifts.
+const shifts = Array.from({ length: 15 }, (_, i) => ({ x: 34 + (i % 5) * 34, y: 96 + Math.floor(i / 5) * 34, on: i === 7 }));
+const rows = [0, 1, 2, 3, 4];
+---
+
+<div class:list={['viz', className]} aria-hidden="true">
+  {
+    kind === 'jayne-bandy-ai' && (
+      <svg viewBox="0 0 520 340" role="presentation">
+        <defs>
+          <linearGradient id="viz-spec-call" x1="0" x2="1">
+            <stop offset="0" style="stop-color: var(--signal)" />
+            <stop offset="0.55" style="stop-color: var(--mid)" />
+            <stop offset="1" style="stop-color: var(--cool)" />
+          </linearGradient>
+        </defs>
+        {/* The caller */}
+        <circle class="ripple" cx="70" cy="170" r="26" />
+        <circle class="ripple d2" cx="70" cy="170" r="26" />
+        <circle class="ripple d3" cx="70" cy="170" r="26" />
+        <circle class="node warm" cx="70" cy="170" r="24" />
+        <path class="glyph warm-line" d="M61 160c0 11 7 19 18 20l3-5-6-3-2 2c-3-1-6-4-7-7l2-2-3-6z" />
+        <text class="cap" x="70" y="222" text-anchor="middle" font-size="11">caller</text>
+        {/* The voice */}
+        {bars.map((b, i) => (
+          <rect class="bar" x={b.x} y={170 - b.h / 2} width="4" height={b.h} rx="2" style={`animation-delay: ${i * 70}ms`} />
+        ))}
+        {/* The agent */}
+        <circle class="halo" cx="290" cy="170" r="46" />
+        <circle class="orb" cx="290" cy="170" r="30" fill="url(#viz-spec-call)" />
+        <text class="cap" x="290" y="238" text-anchor="middle" font-size="11">the agent</text>
+        {/* The tools, and the practice's own system behind them */}
+        <path class="wire" d="M322 158 C360 140 372 92 404 84" />
+        <path class="wire w2" d="M324 170 H404" />
+        <path class="wire w3" d="M322 182 C360 200 372 248 404 256" />
+        <g class="tool t1">
+          <rect x="404" y="66" width="98" height="36" rx="18" />
+          <text x="453" y="88" text-anchor="middle" font-size="11">find patient</text>
+        </g>
+        <g class="tool t2">
+          <rect x="404" y="152" width="98" height="36" rx="18" />
+          <text x="453" y="174" text-anchor="middle" font-size="11">free slots</text>
+        </g>
+        <g class="tool t3">
+          <rect x="404" y="238" width="98" height="36" rx="18" />
+          <text x="453" y="260" text-anchor="middle" font-size="11">book</text>
+        </g>
+        <g class="done">
+          <rect x="212" y="282" width="156" height="34" rx="17" />
+          <text x="290" y="303" text-anchor="middle" font-size="12">booked · Fri 2:30</text>
+        </g>
+      </svg>
+    )
+  }
+  {
+    kind === 'ziaris' && (
+      <svg viewBox="0 0 520 340" role="presentation">
+        <text class="cap" x="34" y="78" font-size="11">roster</text>
+        {shifts.map((s) => (
+          <rect class:list={['shift', { on: s.on }]} x={s.x} y={s.y} width="26" height="26" rx="6" />
+        ))}
+        <path class="wire" d="M204 143 H256" />
+        <circle class="halo cool-halo" cx="292" cy="143" r="42" />
+        <circle class="node cool" cx="292" cy="143" r="30" />
+        <text class="in-node" x="292" y="140" text-anchor="middle" font-size="10">award</text>
+        <text class="in-node" x="292" y="153" text-anchor="middle" font-size="10">rules</text>
+        <path class="wire w2" d="M324 132 C350 110 356 78 384 72" />
+        <path class="wire w2" d="M326 143 H384" />
+        <path class="wire w3" d="M324 154 C350 176 356 208 384 214" />
+        {[
+          ['pay', 58],
+          ['invoice', 129],
+          ['MYOB', 200],
+        ].map(([label, y], i) => (
+          <g class="out" style={`--d: ${i * 0.5}s`}>
+            <text class="cap" x="384" y={Number(y) - 6} font-size="11">{label}</text>
+            <rect class="track" x="384" y={y} width="112" height="14" rx="7" />
+            <rect class="fill" x="384" y={y} width="112" height="14" rx="7" />
+          </g>
+        ))}
+        <g class="approve">
+          <circle class="node warm" cx="96" cy="282" r="18" />
+          <path class="glyph warm-line" d="M88 282l6 6 11-12" fill="none" />
+          <text class="cap" x="124" y="286" font-size="11">Finance approves each payment match</text>
+        </g>
+      </svg>
+    )
+  }
+  {
+    kind === 'smartcp' && (
+      <svg viewBox="0 0 520 340" role="presentation">
+        <text class="cap" x="30" y="50" font-size="11">the client’s records</text>
+        {[0, 1, 2].map((p) => (
+          <g transform={`translate(${30 + p * 14} ${64 + p * 16})`}>
+            <rect class="sheet" width="150" height="190" rx="10" />
+            {[0, 1, 2, 3, 4, 5, 6].map((l) => (
+              <rect class:list={['ln', { hit: p === 2 && (l === 1 || l === 3 || l === 5) }]} x="16" y={22 + l * 22} width={l % 3 === 2 ? 84 : 118} height="6" rx="3" />
+            ))}
+          </g>
+        ))}
+        <text class="cap" x="318" y="50" font-size="11">the draft</text>
+        <rect class="sheet draft" x="318" y="64" width="172" height="222" rx="10" />
+        {[0, 1, 2].map((s) => (
+          <g>
+            <rect class="ln" x="334" y={88 + s * 62} width="124" height="6" rx="3" />
+            <rect class="ln" x="334" y={102 + s * 62} width="98" height="6" rx="3" />
+            <circle class="cite" cx="470" cy={98 + s * 62} r="9" style={`animation-delay: ${0.4 + s * 0.9}s`} />
+            <text class="cite-n" x="470" y={102 + s * 62} text-anchor="middle" font-size="10">{s + 1}</text>
+          </g>
+        ))}
+        <path class="link" d="M318 96 C262 96 250 121 192 121" style="animation-delay: 0.4s" />
+        <path class="link" d="M318 158 C262 158 250 165 192 165" style="animation-delay: 1.3s" />
+        <path class="link" d="M318 220 C262 220 250 209 192 209" style="animation-delay: 2.2s" />
+        <g class="done">
+          <rect x="132" y="296" width="256" height="32" rx="16" />
+          <text x="260" y="316" text-anchor="middle" font-size="10">a contradiction goes to a clinician</text>
+        </g>
+      </svg>
+    )
+  }
+  {
+    kind === 'sap-automation' && (
+      <svg viewBox="0 0 520 340" role="presentation">
+        <text class="cap" x="34" y="56" font-size="11">entries for SAP</text>
+        <rect class="sheet" x="34" y="68" width="280" height="226" rx="12" />
+        {rows.map((r) => (
+          <g class:list={['entry', { hand: r === 3 }]} style={`--d: ${r * 0.8}s`}>
+            <rect class="cell" x="50" y={86 + r * 40} width="248" height="28" rx="8" />
+            <rect class="ln" x="64" y={97 + r * 40} width={r % 2 ? 96 : 128} height="6" rx="3" />
+            <path class="tick" d={`M270 ${100 + r * 40}l5 5 9-10`} fill="none" />
+          </g>
+        ))}
+        <rect class="cursor" x="42" y="82" width="264" height="36" rx="11" />
+        <text class="big" x="418" y="150" text-anchor="middle" font-size="40">70–80%</text>
+        <text class="cap" x="418" y="176" text-anchor="middle" font-size="11">less manual SAP entry</text>
+        <g class="done">
+          <rect x="336" y="226" width="164" height="32" rx="16" />
+          <text x="418" y="246" text-anchor="middle" font-size="10">odd ones left for a person</text>
+        </g>
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .viz {
+    display: grid;
+    place-items: center;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--font-mono);
+  }
+
+  text {
+    fill: var(--ink-2);
+  }
+
+  .cap {
+    letter-spacing: 0.04em;
+  }
+
+  .in-node {
+    fill: var(--ink);
+  }
+
+  .big {
+    font-family: var(--font-display);
+    font-stretch: 78%;
+    font-weight: 800;
+    fill: var(--cool);
+    filter: drop-shadow(0 0 14px var(--cool));
+  }
+
+  /* Nodes: a warm one is a person or a voice; a cool one is the system. */
+  .node {
+    fill: color-mix(in srgb, var(--surface) 70%, transparent);
+    stroke-width: 1.6;
+  }
+
+  .node.warm {
+    stroke: var(--signal);
+    filter: drop-shadow(0 0 10px var(--signal));
+  }
+
+  .node.cool {
+    stroke: var(--cool);
+    filter: drop-shadow(0 0 12px var(--cool));
+  }
+
+  .glyph {
+    fill: var(--signal);
+    stroke: var(--signal);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ripple {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 1.2;
+    transform-origin: 70px 170px;
+    animation: ripple 3s ease-out infinite;
+  }
+
+  .ripple.d2 {
+    animation-delay: 1s;
+  }
+
+  .ripple.d3 {
+    animation-delay: 2s;
+  }
+
+  @keyframes ripple {
+    from {
+      opacity: 0.7;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.3);
+    }
+  }
+
+  .bar {
+    fill: var(--signal);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: speak 1.1s ease-in-out infinite alternate;
+  }
+
+  @keyframes speak {
+    from {
+      transform: scaleY(0.35);
+      opacity: 0.55;
+    }
+    to {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  .orb {
+    filter: drop-shadow(0 0 22px var(--mid));
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: breathe 3.2s ease-in-out infinite alternate;
+  }
+
+  .halo {
+    fill: none;
+    stroke: var(--mid);
+    stroke-opacity: 0.35;
+    stroke-dasharray: 3 9;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: turn 18s linear infinite;
+  }
+
+  .halo.cool-halo {
+    stroke: var(--cool);
+  }
+
+  @keyframes breathe {
+    to {
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Wires carry light from one part to the next. */
+  .wire {
+    fill: none;
+    stroke: var(--cool);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-dasharray: 6 10;
+    opacity: 0.8;
+    animation: flow 1.6s linear infinite;
+  }
+
+  .wire.w2 {
+    animation-delay: 0.3s;
+  }
+
+  .wire.w3 {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -32;
+    }
+  }
+
+  .tool rect {
+    fill: color-mix(in srgb, var(--cool) 8%, transparent);
+    stroke: var(--cool);
+    stroke-width: 1.2;
+  }
+
+  .tool text {
+    fill: var(--ink);
+  }
+
+  .tool {
+    animation: light 4.5s ease-in-out infinite;
+  }
+
+  .tool.t2 {
+    animation-delay: 1.1s;
+  }
+
+  .tool.t3 {
+    animation-delay: 2.2s;
+  }
+
+  @keyframes light {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    18%,
+    40% {
+      opacity: 1;
+      filter: drop-shadow(0 0 10px var(--cool));
+    }
+  }
+
+  .done rect {
+    fill: color-mix(in srgb, var(--signal) 14%, transparent);
+    stroke: var(--signal);
+    stroke-width: 1.2;
+  }
+
+  .done text {
+    fill: var(--ink);
+  }
+
+  .done {
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--signal) 60%, transparent));
+  }
+
+  /* Ziaris */
+  .shift {
+    fill: color-mix(in srgb, var(--ink) 8%, transparent);
+    stroke: var(--glass-line);
+  }
+
+  .shift.on {
+    fill: var(--signal);
+    stroke: var(--signal);
+    filter: drop-shadow(0 0 12px var(--signal));
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+
+  .track {
+    fill: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  .fill {
+    fill: var(--cool);
+    filter: drop-shadow(0 0 8px var(--cool));
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: fill 4s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  @keyframes fill {
+    0% {
+      transform: scaleX(0.05);
+    }
+    45%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  /* SmartCP */
+  .sheet {
+    fill: color-mix(in srgb, var(--surface) 78%, transparent);
+    stroke: var(--glass-line);
+  }
+
+  .sheet.draft {
+    stroke: var(--mid);
+    filter: drop-shadow(0 0 18px color-mix(in srgb, var(--mid) 45%, transparent));
+  }
+
+  .ln {
+    fill: color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+
+  .ln.hit {
+    fill: var(--cool);
+    filter: drop-shadow(0 0 6px var(--cool));
+  }
+
+  .cite {
+    fill: var(--signal);
+    animation: pop 5s ease-in-out infinite backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .cite-n {
+    fill: var(--signal-ink);
+    font-weight: 500;
+  }
+
+  .link {
+    fill: none;
+    stroke: var(--cool);
+    stroke-width: 1.4;
+    stroke-dasharray: 150;
+    stroke-dashoffset: 150;
+    animation: draw 5s ease-in-out infinite backwards;
+  }
+
+  @keyframes draw {
+    0% {
+      stroke-dashoffset: 150;
+    }
+    22%,
+    82% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes pop {
+    0% {
+      transform: scale(0.4);
+      opacity: 0.3;
+    }
+    18%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* SAP & HR automation */
+  .cell {
+    fill: color-mix(in srgb, var(--ink) 6%, transparent);
+    stroke: var(--glass-line);
+  }
+
+  .tick {
+    stroke: var(--cool);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: tick 5s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  .entry .cell {
+    animation: done 5s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  .entry.hand .cell {
+    stroke: var(--signal);
+    animation: none;
+  }
+
+  .entry.hand .tick {
+    display: none;
+  }
+
+  @keyframes tick {
+    0%,
+    10% {
+      stroke-dashoffset: 24;
+    }
+    22%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes done {
+    0%,
+    10% {
+      fill: color-mix(in srgb, var(--ink) 6%, transparent);
+    }
+    22%,
+    100% {
+      fill: color-mix(in srgb, var(--cool) 16%, transparent);
+    }
+  }
+
+  .cursor {
+    fill: none;
+    stroke: var(--cool);
+    stroke-width: 1.6;
+    filter: drop-shadow(0 0 10px var(--cool));
+    animation: scan 5s steps(5, jump-none) infinite;
+  }
+
+  @keyframes scan {
+    to {
+      transform: translateY(160px);
+    }
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.45;
+    }
+  }
+</style>

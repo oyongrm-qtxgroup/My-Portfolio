@@ -1,0 +1,323 @@
+/* Voiceprint, second pass (docs/VOICEPRINT.md): light, glass and depth over a near-black
+   ground. Loaded after base.css, it replaces the page frame (rows with a margin rail
+   become full-width sections) and adds the shared surfaces every page uses. */
+
+:root {
+  --max: 1200px;
+  --glass: color-mix(in srgb, var(--surface) 58%, transparent);
+  --glass-line: color-mix(in srgb, var(--ink) 13%, transparent);
+  --spectrum: linear-gradient(100deg, var(--signal), var(--mid) 55%, var(--cool));
+}
+
+body {
+  background: var(--bg);
+}
+
+/* ── The light behind everything ─────────────────────────── */
+
+/* Three slow lights: the voice (coral), the machine (cyan) and the violet between. */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aurora i {
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.34;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.aurora i:nth-child(1) {
+  top: -24vmax;
+  left: -14vmax;
+  background: radial-gradient(closest-side, var(--signal), transparent);
+}
+
+.aurora i:nth-child(2) {
+  top: 8vmax;
+  right: -26vmax;
+  background: radial-gradient(closest-side, var(--cool), transparent);
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+
+.aurora i:nth-child(3) {
+  top: 62vmax;
+  left: 18vmax;
+  background: radial-gradient(closest-side, var(--mid), transparent);
+  opacity: 0.26;
+  animation-duration: 42s;
+}
+
+/* A faint dot grid, fading out down the first screen: the page sits on an instrument. */
+.aurora::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.4px);
+  background-size: 30px 30px;
+  mask-image: linear-gradient(to bottom, var(--ink), transparent 85%);
+}
+
+:root[data-theme='paper'] .aurora i {
+  opacity: 0.2;
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(9vmax, 6vmax, 0) scale(1.18);
+  }
+}
+
+/* Motion can be paused from the footer (and is off under reduced motion). */
+:root[data-motion='off'] .aurora i,
+:root[data-motion='off'] [data-loop] {
+  animation-play-state: paused !important;
+}
+
+/* ── Page frame: sections, not ruled rows ─────────────────── */
+
+.wrap::before {
+  content: none;
+}
+
+.row {
+  display: block;
+  padding-block: clamp(48px, 7vw, 104px);
+  scroll-margin-top: 72px;
+}
+
+.row + .row,
+.row.ruled {
+  border-top: 0;
+}
+
+/* The row's label becomes a small signal-lit caption above its content. */
+.row > .mar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 0 var(--space-6);
+  color: var(--ink-2);
+}
+
+.row > .mar::before {
+  content: '';
+  flex: none;
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--spectrum);
+  box-shadow: 0 0 12px var(--signal);
+}
+
+.row > .mar::after {
+  content: none;
+}
+
+.row > .mar br {
+  display: none;
+}
+
+.row > .mar:empty {
+  display: none;
+}
+
+.row > .body {
+  padding: 0;
+}
+
+/* ── Surfaces ─────────────────────────────────────────────── */
+
+.glass {
+  position: relative;
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-panel);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    0 30px 70px -40px var(--shadow),
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+/* A light that follows the pointer across a panel (voiceprint.ts sets --mx and --my). */
+.glass[data-lit]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, -40%),
+    color-mix(in srgb, var(--cool) 16%, transparent),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity var(--motion-base) ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .glass[data-lit]:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Type lit by the spectrum: figures, numerals and the one phrase a heading leans on. */
+.lit {
+  background: var(--spectrum);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* Without background-clip support the text must still show. */
+  -webkit-text-fill-color: transparent;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-stretch: 78%;
+  font-weight: 700;
+  font-size: var(--type-heading);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.section-lede {
+  max-width: 44em;
+  margin-top: var(--space-4);
+  font-size: var(--type-body-l);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* Chips: stack names, statuses, links to where a skill is shown. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink-2);
+  font: 400 var(--type-mono-s)/1 var(--font-mono);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.chip {
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  a.chip:hover {
+    border-color: var(--cool);
+    color: var(--cool);
+  }
+}
+
+/* Buttons: the primary one carries the spectrum and its own light. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  font: 600 var(--type-ui) var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
+    border-color var(--motion-fast) ease;
+}
+
+.btn.primary {
+  border-color: transparent;
+  background: var(--signal);
+  color: var(--signal-ink);
+  box-shadow: 0 10px 34px -10px var(--signal);
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--cool);
+  }
+
+  .btn.primary:hover {
+    border-color: transparent;
+    box-shadow: 0 16px 44px -8px var(--signal);
+  }
+}
+
+/* Statuses on glass. */
+.stamp {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border-color: var(--glass-line);
+}
+
+.stamp[data-status='live']::before {
+  box-shadow: 0 0 10px var(--signal);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+:root[data-motion='off'] .stamp::before {
+  animation: none;
+}
+
+/* Sections rise in as they enter the screen, where the browser can tie it to scroll. */
+@supports (animation-timeline: view()) {
+  .enter {
+    animation: enter linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 42%;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.985);
+  }
+}
+
+@media print {
+  .aurora {
+    display: none;
+  }
+
+  .glass {
+    border-color: var(--line);
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .lit {
+    background: none;
+    color: var(--ink);
+    -webkit-text-fill-color: currentColor;
+  }
+}

@@ -1,0 +1,157 @@
+---
+// The light behind the hero (docs/VOICEPRINT.md, second pass): ribbons of sound that
+// never stop moving and swell where the pointer is. Decorative. It pauses with the
+// footer's motion switch, under reduced motion and when it is off screen.
+---
+
+<div class="voice-field" aria-hidden="true">
+  <canvas data-voice-field></canvas>
+</div>
+
+<style>
+  /* Full window width behind the hero, fading out at its lower edge. */
+  .voice-field {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    z-index: -1;
+    mask-image: linear-gradient(to bottom, transparent, var(--ink) 18%, var(--ink) 72%, transparent);
+    pointer-events: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  const RIBBONS = 7;
+
+  function setup() {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-voice-field]');
+    if (!canvas || canvas.dataset.ready) return;
+    canvas.dataset.ready = 'true';
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const root = document.documentElement;
+    let w = 0;
+    let h = 0;
+    let ratio = 1;
+    let raf = 0;
+    let visible = true;
+    let t = 4;
+    let last = 0;
+    let px = 0.62; // where the pointer is across the field, 0 to 1
+    let lift = 0; // how much the pointer is stirring it, easing back to 0
+    let colours = ['', '', ''];
+
+    function size() {
+      ratio = Math.min(devicePixelRatio || 1, 1.5);
+      w = canvas!.clientWidth;
+      h = canvas!.clientHeight;
+      canvas!.width = Math.round(w * ratio);
+      canvas!.height = Math.round(h * ratio);
+      const css = getComputedStyle(root);
+      colours = ['--signal', '--mid', '--cool'].map((v) => css.getPropertyValue(v).trim());
+    }
+
+    function draw() {
+      if (!w) return;
+      ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx!.clearRect(0, 0, w, h);
+      const night = root.dataset.theme === 'night';
+      ctx!.globalCompositeOperation = night ? 'lighter' : 'source-over';
+      const stroke = ctx!.createLinearGradient(0, 0, w, 0);
+      stroke.addColorStop(0, colours[0]);
+      stroke.addColorStop(0.5, colours[1]);
+      stroke.addColorStop(1, colours[2]);
+      ctx!.strokeStyle = stroke;
+      ctx!.shadowColor = colours[1];
+      const mid = h * 0.56;
+      for (let r = 0; r < RIBBONS; r++) {
+        const k = r / (RIBBONS - 1);
+        ctx!.globalAlpha = (night ? 0.5 : 0.32) * (1 - 0.55 * Math.abs(k - 0.5) * 2);
+        ctx!.lineWidth = r === 3 ? 2 : 1.2;
+        ctx!.shadowBlur = r === 3 ? 24 : 10;
+        ctx!.beginPath();
+        for (let x = -10; x <= w + 10; x += 8) {
+          const u = x / w;
+          // A swell of speech that travels, plus the pointer's own swell.
+          const speech = Math.max(0, Math.sin(u * 5.2 - t * 0.55 + r * 0.22)) ** 2;
+          const near = lift * Math.exp(-((u - px) ** 2) / 0.012);
+          const amp = h * (0.05 + 0.16 * speech + 0.2 * near) * (0.55 + 0.45 * Math.sin(k * Math.PI));
+          const y =
+            mid +
+            (k - 0.5) * h * 0.22 +
+            amp * Math.sin(u * 13 + t * (1.1 + r * 0.07) + r * 0.9) +
+            amp * 0.4 * Math.sin(u * 31 - t * 1.7 + r);
+          if (x === -10) ctx!.moveTo(x, y);
+          else ctx!.lineTo(x, y);
+        }
+        ctx!.stroke();
+      }
+      ctx!.globalAlpha = 1;
+      ctx!.shadowBlur = 0;
+    }
+
+    const moving = () => root.dataset.motion !== 'off' && visible && !document.hidden && canvas.isConnected;
+
+    function frame(now: number) {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+      last = now;
+      t += dt;
+      lift *= 0.965;
+      draw();
+      raf = moving() ? requestAnimationFrame(frame) : 0;
+    }
+
+    const kick = () => {
+      if (!raf && moving()) {
+        last = 0;
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    size();
+    draw();
+    kick();
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      kick();
+    }).observe(canvas);
+    addEventListener('resize', () => {
+      if (!canvas.isConnected) return;
+      size();
+      draw();
+    });
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (!canvas.isConnected) return;
+        const r = canvas.getBoundingClientRect();
+        if (e.clientY < r.top || e.clientY > r.bottom) return;
+        px = (e.clientX - r.left) / r.width;
+        lift = 1;
+      },
+      { passive: true },
+    );
+    document.addEventListener('visibilitychange', kick);
+    document.addEventListener('motion:change', kick);
+    // Colours come from the theme, so read them again when it changes.
+    const recolour = () =>
+      requestAnimationFrame(() => {
+        if (!canvas.isConnected) return;
+        size();
+        draw();
+      });
+    document.addEventListener('theme:change', recolour);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolour);
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>

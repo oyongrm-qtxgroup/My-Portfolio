@@ -71,8 +71,10 @@ function bars(seed: number, count: number): number[] {
   .call {
     margin: 0;
     padding: var(--space-5) var(--space-5) var(--space-4);
-    background: var(--surface);
-    border: var(--rule-hair) solid var(--line);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    border: var(--rule-hair) solid var(--glass-line);
     border-radius: var(--radius-panel);
   }
 
@@ -160,9 +162,10 @@ function bars(seed: number, count: number): number[] {
     gap: var(--space-1) var(--space-3);
     margin-left: calc(56px + var(--space-3));
     padding: var(--space-2) var(--space-3);
-    border: var(--rule-hair) dashed var(--accent);
+    border: var(--rule-hair) solid color-mix(in srgb, var(--cool) 55%, transparent);
     border-radius: var(--space-2);
-    color: var(--accent);
+    background: color-mix(in srgb, var(--cool) 7%, transparent);
+    color: var(--cool);
     font: 400 var(--type-mono)/1.4 var(--font-mono);
   }
 
