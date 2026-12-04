@@ -68,25 +68,8 @@
   animation-delay: calc(var(--i, 0) * 70ms + 900ms);
 }
 
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: rise linear both;
-  }
-
-  /* The timeline sits in a rule of its own: in one rule the build folds it into the
-     `animation` shorthand, which browsers reject, and nothing animates at all. */
-  :root .reveal {
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
-
-  .reveal .stamp.press {
-    animation: press linear both;
-    animation-timeline: view();
-    animation-range: entry 10% entry 45%;
-    animation-delay: 0s;
-  }
-}
+/* Rows that rise in as they enter the screen are driven by src/scripts/motion.ts and
+   styled in voiceprint.css (.enter and .reveal share one rule there). */
 
 /* Page change taking longer than 150 ms: an ink line draws across the top. */
 .ink-progress {

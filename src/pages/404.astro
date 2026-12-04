@@ -67,8 +67,11 @@ const work = await getWork();
     font-size: var(--type-body-m);
   }
 
+  /* Cards come in from the sides; clipped here so a waiting card never widens the page. */
   .list {
     display: grid;
     gap: var(--space-6);
+    padding-block: var(--space-4);
+    overflow-x: clip;
   }
 </style>

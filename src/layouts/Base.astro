@@ -129,6 +129,8 @@ const image = new URL(await ogImageFor(Astro.url.pathname), Astro.site);
     <span class="ink-progress" aria-hidden="true" transition:persist="ink-progress"></span>
     {/* The light behind every page (voiceprint.css). */}
     <div class="aurora" aria-hidden="true" transition:persist="aurora"><i></i><i></i><i></i></div>
+    <div class="cursor-light" aria-hidden="true" transition:persist="cursor-light"></div>
+    <div class="scroll-progress" aria-hidden="true"></div>
     <div class="wrap">
       <SiteHeader />
       <main id="main">
@@ -137,6 +139,8 @@ const image = new URL(await ogImageFor(Astro.url.pathname), Astro.site);
       <SiteFooter slim={slimFooter} />
     </div>
     <script>
+      import '../scripts/motion.ts';
+
       // An ink line at the top, only when a page change takes longer than 150 ms.
       let timer: ReturnType<typeof setTimeout> | undefined;
       const bar = () => document.querySelector('.ink-progress');

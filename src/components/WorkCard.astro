@@ -15,7 +15,7 @@ const { work, index } = Astro.props;
 const w = work.data;
 ---
 
-<article class="work-card glass enter" data-lit>
+<article class="work-card glass enter" data-lit data-tilt data-from={index % 2 ? 'right' : 'left'}>
   <div class="text">
     <p class="meta">
       <span class="mono">No. {w.no}</span>
@@ -41,9 +41,6 @@ const w = work.data;
     gap: var(--space-6);
     padding: clamp(20px, 3.4vw, 44px);
     overflow: hidden;
-    transition:
-      transform var(--motion-base) var(--ease-out),
-      border-color var(--motion-base) ease;
   }
 
   .text {
@@ -120,7 +117,7 @@ const w = work.data;
 
   @media (hover: hover) {
     .work-card:hover {
-      transform: translateY(-4px);
+      --lift: -4px;
       border-color: color-mix(in srgb, var(--cool) 55%, transparent);
     }
 
@@ -139,6 +136,27 @@ const w = work.data;
     /* Every other card puts its picture first. */
     .work-card:nth-of-type(even) .text {
       order: 2;
+    }
+  }
+
+  /* The picture drifts against the card as it passes up the screen. The timeline sits
+     in a rule of its own (see motion.css). */
+  @supports (animation-timeline: view()) {
+    .work-card :global(.picture) {
+      animation: drift-y linear both;
+    }
+
+    article.work-card :global(.picture) {
+      animation-timeline: view();
+    }
+  }
+
+  @keyframes drift-y {
+    from {
+      translate: 0 26px;
+    }
+    to {
+      translate: 0 -26px;
     }
   }
 </style>

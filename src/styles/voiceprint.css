@@ -84,6 +84,8 @@ body {
 /* Motion can be paused from the footer (and is off under reduced motion). */
 :root[data-motion='off'] .aurora i,
 :root[data-motion='off'] .viz *,
+:root[data-motion='off'] .lit,
+:root[data-motion='off'] .marquee-track,
 :root[data-motion='off'] [data-loop] {
   animation-play-state: paused !important;
 }
@@ -294,24 +296,146 @@ a.chip {
   animation: none;
 }
 
-/* Sections rise in as they enter the screen, where the browser can tie it to scroll. */
-@supports (animation-timeline: view()) {
-  .enter {
-    animation: enter linear both;
-  }
+/* ── Motion on scroll and under the pointer (src/scripts/motion.ts) ────────── */
 
-  /* The timeline sits in a rule of its own: in one rule the build folds it into the
-     `animation` shorthand, which browsers reject, and nothing animates at all. */
-  :root .enter {
-    animation-timeline: view();
-    animation-range: entry 0% entry 42%;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(36px) scale(0.985);
+/* Panels wait a little below their place and rise in when they enter the screen, one
+   after another within a group. The script adds `reveal-ready` only once it is running,
+   so without it nothing is ever hidden. */
+.enter,
+.reveal {
+  transition:
+    opacity var(--motion-slow) var(--motion-ease),
+    transform var(--motion-slow) var(--motion-ease),
+    border-color var(--motion-base) ease;
+  transition-delay: calc(var(--stagger, 0) * 90ms), calc(var(--stagger, 0) * 90ms), 0s;
+}
+
+/* Moved, never scaled: a waiting panel keeps its real size, so nothing in it measures
+   smaller than it is. */
+.reveal-ready .enter:not(.in),
+.reveal-ready .reveal:not(.in) {
+  opacity: 0;
+  transform: translateY(44px);
+}
+
+.reveal-ready .enter[data-from='left']:not(.in) {
+  transform: translateX(-56px) rotate(-1.2deg);
+}
+
+.reveal-ready .enter[data-from='right']:not(.in) {
+  transform: translateX(56px) rotate(1.2deg);
+}
+
+/* Section headings arrive word by word. */
+.split .word {
+  display: inline-block;
+  transition:
+    opacity var(--motion-slow) var(--motion-ease),
+    transform var(--motion-slow) var(--motion-ease);
+  transition-delay: calc(var(--w, 0) * 70ms);
+}
+
+.reveal-ready .split:not(.in) .word {
+  opacity: 0;
+  transform: translateY(0.7em) rotate(4deg);
+}
+
+/* Cards lean toward the pointer; hover lifts them through the same transform. */
+[data-tilt] {
+  transform: perspective(1400px) translateY(var(--lift, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+
+/* Gradient type shimmers: the spectrum slides slowly through it and back. */
+.lit {
+  background-size: 220% 100%;
+  animation: shimmer 7s ease-in-out infinite alternate;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* A soft light trails the pointer (fine pointers only; the script moves it). */
+.cursor-light {
+  position: fixed;
+  z-index: -1;
+  top: -260px;
+  left: -260px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cool) 22%, transparent), transparent);
+  opacity: 0;
+  transition: opacity var(--motion-slow) ease;
+  pointer-events: none;
+}
+
+.cursor-light.on {
+  opacity: 1;
+}
+
+/* How far down the page: a spectrum line across the top. */
+.scroll-progress {
+  position: fixed;
+  z-index: 29;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--spectrum);
+  box-shadow: 0 0 12px var(--mid);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+@keyframes grow-x {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The page's light drifts and changes hue as the page goes by. */
+@keyframes light-shift {
+  to {
+    filter: hue-rotate(-34deg);
+    translate: 0 -9vh;
+  }
+}
+
+/* Tied to scrolling where the browser can do it. Each timeline sits in a rule of its
+   own: in one rule the build folds it into the `animation` shorthand, which browsers
+   reject, and nothing animates at all. */
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: grow-x linear both;
+  }
+
+  :root .scroll-progress {
+    animation-timeline: scroll(root);
+  }
+
+  .aurora {
+    animation: light-shift linear both;
+  }
+
+  :root .aurora {
+    animation-timeline: scroll(root);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress,
+  .cursor-light {
+    display: none;
   }
 }
 
@@ -353,7 +477,10 @@ a.chip {
 @media print {
   .aurora,
   .viz,
-  .voice-field {
+  .voice-field,
+  .cursor-light,
+  .scroll-progress,
+  .marquee {
     display: none !important;
   }
 

@@ -33,7 +33,7 @@ const rest = skills.filter((s) => s.data.tier !== 'lead');
   <ul class="lead">
     {
       lead.map((s, i) => (
-        <li class="cap big glass enter" data-lit id={`skill-${s.id}`}>
+        <li class="cap big glass enter" data-lit data-tilt id={`skill-${s.id}`}>
           <span class="no lit" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
           <h3 class="cap-name">{s.data.name}</h3>
           <p class="cap-line">{s.data.summary}</p>

@@ -35,7 +35,26 @@ async function mockContact(page, reply) {
   await page.route('**/_actions/contact**', reply);
 }
 
+// Panels fade in as they enter the screen (src/scripts/motion.ts), and a panel caught
+// mid-fade measures as low contrast. The scan is of the settled page, so wait for every
+// transition and one-off animation on the page's own clock to finish; loops and
+// scroll-driven animations never finish and are left out.
+async function settled(page) {
+  await page.evaluate(() =>
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => {})),
+      ),
+      new Promise((done) => setTimeout(done, 4000)),
+    ]),
+  );
+}
+
 async function axe(page, tag) {
+  await settled(page);
   await page.addScriptTag({ content: axeSource });
   const result = await page.evaluate(() =>
     window.axe.run(document, {
@@ -173,6 +192,7 @@ try {
           if (small.length) failures.push(`${tag}: link target(s) under 44 px: ${small.join(', ')}`);
         }
 
+        await settled(page);
         await page.addScriptTag({ content: axeSource });
         const result = await page.evaluate(() =>
           window.axe.run(document, {
@@ -551,9 +571,24 @@ try {
     const links = await p.$$eval('.toc a', (as) => as.map((a) => a.getAttribute('href')));
     if (!links.length) failures.push(`on this page @${width}: no contents list`);
     for (const href of links) {
-      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
       await p.click(`.toc a[href="${href}"]`);
-      await p.waitForTimeout(500);
+      // In-page links scroll smoothly now: wait until the page has stopped moving.
+      await p.evaluate(
+        () =>
+          new Promise((done) => {
+            let last = -1;
+            let still = 0;
+            const tick = () => {
+              still = scrollY === last ? still + 1 : 0;
+              last = scrollY;
+              if (still > 12) done();
+              else requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+            setTimeout(done, 4000);
+          }),
+      );
       const pos = await p.evaluate((id) => {
         const h = document.getElementById(decodeURIComponent(id.slice(1)));
         const header = document.querySelector('.site-header').getBoundingClientRect();

@@ -27,6 +27,8 @@ const [profile, skills, principles, work, roles, repos, endorsements] = await Pr
 const quotes = endorsements.filter((e) => e.data.home).slice(0, 3);
 const recommendations = new URL('details/recommendations/', profile.links.linkedin).href;
 const workById = new Map(work.map((w) => [w.id, w]));
+// Everything the projects were built with, once each, for the band under the figures.
+const stack = [...new Set(work.flatMap((w) => w.data.stack))];
 
 // The availability line, set as labelled facts. The words are the profile's own, split
 // at "Open to" and the time zone; anything else shows whole.
@@ -49,7 +51,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
 <Base description={profile.summary} jsonLd={jsonLd} slimFooter>
   <section class="hero" aria-label="Introduction">
     <VoiceField />
-    <p class="open">
+    <p class="open fade" style="--i: 0">
       <span class="live-dot" aria-hidden="true"></span>
       {profile.title} · open to remote roles
     </p>
@@ -57,11 +59,11 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     <div class="hero-grid">
       <div class="intro">
         <p class="lede">{profile.lede}</p>
-        <p class="actions">
+        <p class="actions fade" style="--i: 1">
           <a href="/raymundo-oyong-cv.pdf" class="btn primary" download>Download CV</a>
           <a href="#work" class="btn">See the work</a>
         </p>
-        <div class="identity-row">
+        <div class="identity-row fade" style="--i: 2">
           <Portrait crop="face" width={88} class="face" />
           <p class="identity">
             <span class="identity-name">{profile.name}</span>
@@ -104,9 +106,12 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
         profile.figures.map((f) => {
           const project = workById.get(f.work.id);
           return (
-            <div class="figure-cell glass enter" data-lit>
+            <div class="figure-cell glass enter" data-lit data-tilt>
               <dt class="fig-label">{f.label}</dt>
-              <dd class="figure-value lit tabular">{f.value}</dd>
+              <dd class="figure-value">
+                <span class="visually-hidden">{f.value}</span>
+                <span class="lit tabular" aria-hidden="true" data-decode>{f.value}</span>
+              </dd>
               {project && (
                 <dd class="mono fig-source">
                   <a href={`/work/${project.id}/`} class="fig-link">
@@ -120,6 +125,13 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
       }
     </dl>
   </MarginRow>
+
+  {/* What it was all built with, gliding past. Decorative: every name is on a project card. */}
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      {[...stack, ...stack].map((s) => <span class="marquee-item">{s}</span>)}
+    </div>
+  </div>
 
   <MarginRow index={2} id="work" hideLabel>
     <Fragment slot="label">Selected work</Fragment>
@@ -224,6 +236,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
 
   <MarginRow index={7} id="contact" hideLabel headed>
     <Fragment slot="label">Contact</Fragment>
+    {/* No reveal here: a form must be fully there the moment someone reaches it. */}
     <div class="contact glass">
       <div class="contact-main">
         <h2 class="display ask">Hiring for a role? <span class="lit">Tell me about it.</span></h2>
@@ -453,10 +466,13 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
   }
 
   /* ── Work ───────────────────────────────────────────────── */
+  /* Cards come in from the sides; clipped here so a waiting card never widens the page. */
   .work-list {
     display: grid;
     gap: var(--space-6);
     margin-top: var(--space-8);
+    padding-block: var(--space-4);
+    overflow-x: clip;
   }
 
   /* ── Experience ─────────────────────────────────────────── */
@@ -471,6 +487,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
 
   /* One lit line down the years. */
   .roles::before {
+    transform-origin: top;
     content: '';
     position: absolute;
     top: var(--space-4);
@@ -488,6 +505,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
   }
 
   .role-dot {
+    transition: transform var(--motion-base) var(--motion-ease) 0.2s;
     position: absolute;
     top: var(--space-6);
     left: calc(-1 * var(--space-7));
@@ -707,5 +725,128 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     font-size: var(--type-mono);
     letter-spacing: 0.04em;
     text-transform: uppercase;
+  }
+
+  /* ── Motion (docs/VOICEPRINT.md, third pass) ────────────────────────────── */
+
+  /* The panel slides in beside the introduction when the page opens. */
+  .hero :global(.call) {
+    animation: panel-in 0.9s var(--motion-ease) 0.5s both;
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      translate: 48px 0;
+    }
+  }
+
+  /* Leaving the hero, its layers part: the headline lags, the rest runs ahead, and the
+     voice field swells and fades. Timelines sit in rules of their own (see motion.css). */
+  @supports (animation-timeline: scroll()) {
+    .hero :global(.headline) {
+      animation: lag linear both;
+    }
+
+    .hero-grid {
+      animation: run-ahead linear both;
+    }
+
+    .hero :global(.voice-field) {
+      animation: swell-away linear both;
+    }
+
+    section.hero :global(.headline),
+    section.hero > .hero-grid,
+    section.hero :global(.voice-field) {
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+  }
+
+  @keyframes lag {
+    55% {
+      opacity: 0;
+    }
+
+    to {
+      translate: 0 7vh;
+      opacity: 0;
+    }
+  }
+
+  /* Gone completely once the hero is off screen: text left dim there would still be
+     measured, and fail, as low-contrast text. */
+  @keyframes run-ahead {
+    to {
+      translate: 0 -5vh;
+      opacity: 0;
+    }
+  }
+
+  @keyframes swell-away {
+    to {
+      scale: 1.25;
+      opacity: 0;
+    }
+  }
+
+  /* The band of names glides one way for ever (until "Pause motion"). */
+  .marquee {
+    overflow: hidden;
+    margin-block: var(--space-6);
+    padding-block: var(--space-5);
+    border-block: 1px solid var(--glass-line);
+    mask-image: linear-gradient(90deg, transparent, var(--ink) 12%, var(--ink) 88%, transparent);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: glide 60s linear infinite;
+  }
+
+  .marquee-item {
+    padding-right: var(--space-9);
+    font: 800 var(--type-title-l)/1 var(--font-display);
+    font-stretch: 76%;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 42%, transparent);
+  }
+
+  @keyframes glide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* The line down the years draws itself as the list comes up the screen, and each
+     role's dot lights when its card arrives. */
+  :global(.reveal-ready) .role:not(:global(.in)) .role-dot {
+    transform: scale(0);
+  }
+
+  @supports (animation-timeline: view()) {
+    .roles::before {
+      animation: draw-line linear both;
+    }
+
+    ol.roles::before {
+      animation-timeline: view();
+      animation-range: entry 15% cover 70%;
+    }
+  }
+
+  @keyframes draw-line {
+    from {
+      scale: 1 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      display: none;
+    }
   }
 </style>
