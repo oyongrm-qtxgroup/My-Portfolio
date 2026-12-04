@@ -1,5 +1,6 @@
 ---
 import ThemeSwitch from './ThemeSwitch.astro';
+import MotionSwitch from './MotionSwitch.astro';
 import { getProfile } from '../lib/content';
 
 interface Props {
@@ -47,7 +48,10 @@ const updated = profile.updated.toLocaleDateString('en-AU', {
       <li><a href="/privacy/" class="target">Privacy</a></li>
     </ul>
   </div>
-  <ThemeSwitch name="footer" />
+  <div class="switches">
+    <MotionSwitch />
+    <ThemeSwitch name="footer" />
+  </div>
   <p class="colophon">
     Set in Archivo and IBM Plex Mono. Built with Astro, hosted on Vercel.{' '}
     <span class="nowrap">Updated {updated}.</span>
@@ -55,6 +59,13 @@ const updated = profile.updated.toLocaleDateString('en-AU', {
 </footer>
 
 <style>
+  .switches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
   .site-footer {
     display: flex;
     flex-wrap: wrap;

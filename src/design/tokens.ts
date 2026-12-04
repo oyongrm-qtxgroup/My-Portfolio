@@ -1,32 +1,39 @@
 // Single source of truth for colour tokens. Base.astro renders these as CSS
 // custom properties; the /system page computes contrast from the same values.
 //
-// Voiceprint, in Petrol and coral (chosen by the owner, 28 Nov 2026): a deep sea-green
-// ground and one warm signal colour. `accent` is that colour as text (links, labels);
-// `signal` is the same colour as a line or a fill, with `signalInk` for text set on a
-// signal fill. Both pass WCAG AA as text on the ground in each theme. The two themes keep their stored names,
-// `paper` (light) and `night` (dark), so a visitor's saved choice still applies.
+// Voiceprint, second pass (owner's brief, 4 Dec 2026: "darker and more electric", with
+// glow, glass and depth). A near-black ground; coral stays the signal, the colour of a
+// human voice; `cool` is the machine's answer, an electric cyan; `mid` is the violet a
+// gradient passes through between them. `accent` is coral as text. `shadow` is what a
+// raised panel casts. The two themes keep their stored names, `paper` (light) and
+// `night` (dark), so a visitor's saved choice still applies.
 
 export const palettes = {
   paper: {
-    bg: '#EAF3F1',
+    bg: '#F4F6F8',
     surface: '#FFFFFF',
-    ink: '#082B2F',
-    ink2: '#44696A',
-    line: '#C5D6D2',
+    ink: '#0B1017',
+    ink2: '#4B5866',
+    line: '#D6DDE4',
     accent: '#C43A1C',
     signal: '#C43A1C',
     signalInk: '#FFFFFF',
+    cool: '#00728C',
+    mid: '#6A3FE0',
+    shadow: '#0B1017',
   },
   night: {
-    bg: '#062A2E',
-    surface: '#041E21',
-    ink: '#EAF7F4',
-    ink2: '#9CC6C0',
-    line: '#24494D',
-    accent: '#FF8A66',
-    signal: '#FF8A66',
-    signalInk: '#2A0A00',
+    bg: '#06080C',
+    surface: '#0D1117',
+    ink: '#F3F6F8',
+    ink2: '#9BA8B4',
+    line: '#1C2430',
+    accent: '#FF8563',
+    signal: '#FF6B4A',
+    signalInk: '#1A0500',
+    cool: '#4FE3FF',
+    mid: '#9A6BFF',
+    shadow: '#000000',
   },
 } as const;
 
@@ -41,6 +48,9 @@ export const printPalette = {
   accent: '#1D3FD8',
   signal: '#C8322A',
   signalInk: '#FFFFFF',
+  cool: '#1D3FD8',
+  mid: '#56564F',
+  shadow: '#141413',
 } as const;
 
 export type Mode = keyof typeof palettes;
@@ -55,6 +65,9 @@ export const cssName: Record<Token, string> = {
   accent: '--accent',
   signal: '--signal',
   signalInk: '--signal-ink',
+  cool: '--cool',
+  mid: '--mid',
+  shadow: '--shadow',
 };
 
 function declarations(p: Record<Token, string>, scheme: 'light' | 'dark'): string {

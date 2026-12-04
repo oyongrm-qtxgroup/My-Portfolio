@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import MarginRow from '../components/MarginRow.astro';
 import Stamp from '../components/Stamp.astro';
-import WorkRow from '../components/WorkRow.astro';
+import WorkCard from '../components/WorkCard.astro';
 import { getWork } from '../lib/content';
 
 const work = await getWork();
@@ -27,7 +27,7 @@ const work = await getWork();
     <Fragment slot="label">Selected <br />work</Fragment>
     <h2 class="visually-hidden">Selected work</h2>
     <div class="list">
-      {work.map((w, i) => <WorkRow work={w} index={i} />)}
+      {work.map((w, i) => <WorkCard work={w} index={i} />)}
     </div>
   </MarginRow>
 </Base>
@@ -68,6 +68,7 @@ const work = await getWork();
   }
 
   .list {
-    margin-top: -8px;
+    display: grid;
+    gap: var(--space-6);
   }
 </style>

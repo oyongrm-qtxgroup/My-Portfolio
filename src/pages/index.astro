@@ -1,19 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import MarginRow from '../components/MarginRow.astro';
-import WorkRow from '../components/WorkRow.astro';
+import WorkCard from '../components/WorkCard.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Years from '../components/Years.astro';
 import Portrait from '../components/Portrait.astro';
-import CallPanel from '../components/CallPanel.astro';
-import SignalStrip from '../components/SignalStrip.astro';
+import BuildPanel from '../components/BuildPanel.astro';
+import VoiceField from '../components/VoiceField.astro';
 import WaveHeadline from '../components/WaveHeadline.astro';
+import CapabilityGrid from '../components/CapabilityGrid.astro';
 import { homeGraph } from '../lib/schema';
 import { getRepos, pushedOn } from '../lib/github';
-import Quote from '../components/Quote.astro';
 import ContactSet from '../components/ContactSet.astro';
-import ProofGrid from '../components/ProofGrid.astro';
-import Timeline from '../components/Timeline.astro';
 import { getEndorsements, getPrinciples, getProfile, getRoles, getSkills, getWork } from '../lib/content';
 
 const [profile, skills, principles, work, roles, repos, endorsements] = await Promise.all([
@@ -25,16 +23,13 @@ const [profile, skills, principles, work, roles, repos, endorsements] = await Pr
   getRepos(),
   getEndorsements(),
 ]);
-// Two or three on the home page (DS5); every recommendation is on LinkedIn.
+// Two or three on the home page; every recommendation is on LinkedIn.
 const quotes = endorsements.filter((e) => e.data.home).slice(0, 3);
 const recommendations = new URL('details/recommendations/', profile.links.linkedin).href;
-
-// Work first (docs/FIX_PLAN.md D4): the projects are the evidence, so they come before
-// the capabilities they prove (the proof grid links each area to its proof).
 const workById = new Map(work.map((w) => [w.id, w]));
 
-// The availability line, set as labelled facts beside the portrait. The words are the
-// profile's own, split at "Open to" and the time zone; anything else shows whole.
+// The availability line, set as labelled facts. The words are the profile's own, split
+// at "Open to" and the time zone; anything else shows whole.
 const parts = profile.availability.match(/^Open to (.+?)\s+(UTC[+−-]\d+)\.?$/s);
 const openTo = parts ? parts[1] : profile.availability;
 const hours = parts?.[2];
@@ -52,72 +47,66 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
 ---
 
 <Base description={profile.summary} jsonLd={jsonLd} slimFooter>
-  <MarginRow index={0} hideLabel headed>
-    <Fragment slot="label">Intro</Fragment>
-    <div class="hero">
-      <WaveHeadline lines={profile.headline} />
-      <div class="identity-row">
-        <Portrait crop="face" width={88} class="face" />
-        <p class="identity">
-          <span class="identity-name">{profile.name}</span>
-          <span class="identity-title">{profile.title}</span>
+  <section class="hero" aria-label="Introduction">
+    <VoiceField />
+    <p class="open">
+      <span class="live-dot" aria-hidden="true"></span>
+      {profile.title} · open to remote roles
+    </p>
+    <WaveHeadline lines={profile.headline} />
+    <div class="hero-grid">
+      <div class="intro">
+        <p class="lede">{profile.lede}</p>
+        <p class="actions">
+          <a href="/raymundo-oyong-cv.pdf" class="btn primary" download>Download CV</a>
+          <a href="#work" class="btn">See the work</a>
         </p>
+        <div class="identity-row">
+          <Portrait crop="face" width={88} class="face" />
+          <p class="identity">
+            <span class="identity-name">{profile.name}</span>
+            <span class="mono muted where">{profile.location}</span>
+          </p>
+        </div>
       </div>
-      <p class="actions">
-        <a href="/raymundo-oyong-cv.pdf" class="action primary" download>Download CV</a>
-        <a href="#work" class="action">Selected work</a>
-      </p>
-      <!-- Who, available for what, when and how to reach: one glanceable block. -->
-      <div class="facts">
-        <dl class="fact-list">
-          {
-            parts ? (
-              <div>
-                <dt class="label">Open to</dt>
-                <dd>{openTo}</dd>
-              </div>
-            ) : (
-              <div>
-                <dt class="visually-hidden">Availability</dt>
-                <dd>{openTo}</dd>
-              </div>
-            )
-          }
-          {
-            hours && (
-              <div>
-                <dt class="label">Hours</dt>
-                <dd>{hours}</dd>
-              </div>
-            )
-          }
-          <div>
-            <dt class="label">Contact</dt>
-            <dd>
-              <a href={`mailto:${profile.email}`} class="accent target">{profile.email}</a>
-            </dd>
-          </div>
-        </dl>
-        <p class="mono muted checked">Availability checked {checked}</p>
-      </div>
-      <!-- Not faded: the largest text block on a phone must paint at once (LCP). -->
-      <p class="lede">{profile.lede}</p>
-      <p class="mono muted where">{profile.location}</p>
-      <CallPanel class="call" />
-      <SignalStrip class="strip" />
+      <BuildPanel skills={skills} class="call" />
     </div>
-  </MarginRow>
+    <!-- Who, available for what, when and how to reach: one glanceable band. -->
+    <div class="facts glass">
+      <dl class="fact-list">
+      <div>
+        <dt class="label">{parts ? 'Open to' : 'Availability'}</dt>
+        <dd>{openTo}</dd>
+      </div>
+      {
+        hours && (
+          <div>
+            <dt class="label">Hours</dt>
+            <dd>{hours}</dd>
+          </div>
+        )
+      }
+      <div>
+        <dt class="label">Contact</dt>
+        <dd>
+          <a href={`mailto:${profile.email}`} class="accent target">{profile.email}</a>
+        </dd>
+      </div>
+      </dl>
+      <p class="mono muted checked">Availability checked {checked}</p>
+    </div>
+  </section>
 
   <MarginRow index={1}>
-    <Fragment slot="label">In <br />figures</Fragment>
-    <dl class="figures fade" style="--i: 4">
+    <Fragment slot="label">In figures</Fragment>
+    <dl class="figures">
       {
         profile.figures.map((f) => {
           const project = workById.get(f.work.id);
           return (
-            <div class="figure-cell">
+            <div class="figure-cell glass enter" data-lit>
               <dt class="fig-label">{f.label}</dt>
-              <dd class="display tabular">{f.value}</dd>
+              <dd class="figure-value lit tabular">{f.value}</dd>
               {project && (
                 <dd class="mono fig-source">
                   <a href={`/work/${project.id}/`} class="fig-link">
@@ -132,116 +121,112 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     </dl>
   </MarginRow>
 
-  <MarginRow index={2} ruled id="work" hideLabel>
-    <Fragment slot="label">Selected <br />work<span class="phone-only"> · {work.length}</span></Fragment>
-    <h2 class="visually-hidden">Selected work</h2>
-    <div class="list">
-      {work.map((w, i) => <WorkRow work={w} index={i} />)}
+  <MarginRow index={2} id="work" hideLabel>
+    <Fragment slot="label">Selected work</Fragment>
+    <h2 class="section-title">Systems that <span class="lit">do the work</span>.</h2>
+    <p class="section-lede">Four projects, each one in production or on its way there. Open any of them for how it was built.</p>
+    <div class="work-list">
+      {work.map((w, i) => <WorkCard work={w} index={i} />)}
     </div>
   </MarginRow>
 
-  <MarginRow index={3} ruled id="experience" hideLabel>
+  <MarginRow index={3} id="experience" hideLabel>
     <Fragment slot="label">Experience</Fragment>
-    <h2 class="visually-hidden">Experience</h2>
-    <Timeline roles={roles} now={profile.updated} />
-    <div class="list">
+    <h2 class="section-title">Eight years, <span class="lit">one direction</span>.</h2>
+    <ol class="roles">
       {
         roles.map((r) => (
-          <div class="role reveal" id={`role-${r.id}`}>
-            <Years start={r.data.start} end={r.data.end} class="mono muted" />
-            <span class="role-org">{r.data.short}</span>
-            <p>
-              <strong class="role-title">{r.data.title}.</strong> {r.data.summary}
-            </p>
-          </div>
+          <li class="role enter" id={`role-${r.id}`}>
+            <span class="role-dot" aria-hidden="true" />
+            <div class="role-card glass" data-lit>
+              <p class="role-meta">
+                <Years start={r.data.start} end={r.data.end} class="mono" />
+                <span class="role-org">{r.data.short}</span>
+              </p>
+              <h3 class="role-title">{r.data.title}</h3>
+              <p class="role-line">{r.data.summary}</p>
+            </div>
+          </li>
         ))
       }
-    </div>
-    <a href="/cv/" class="mono accent more target">Full CV →</a>
+    </ol>
+    <a href="/cv/" class="btn more">Read the full CV</a>
+  </MarginRow>
+
+  <MarginRow index={5} id="capabilities" hideLabel>
+    <Fragment slot="label">Capabilities</Fragment>
+    <h2 class="section-title">What I can do, and <span class="lit">where it shows</span>.</h2>
+    <CapabilityGrid skills={skills} work={work} roles={roles} />
   </MarginRow>
 
   {
-    /* Proof (DESIGN_PLAN DS5): code, then what colleagues wrote. No nav item. */
     (repos.length > 0 || quotes.length > 0) && (
-      <MarginRow index={4} ruled id="proof" hideLabel>
+      <MarginRow index={4} id="proof" hideLabel>
         <Fragment slot="label">Proof</Fragment>
-        <h2 class="visually-hidden">Proof</h2>
+        <h2 class="section-title">Code you can read, and <span class="lit">what colleagues wrote</span>.</h2>
         {repos.length > 0 && (
-          <section class="proof-part" aria-labelledby="proof-code">
-            <h3 class="label proof-kicker" id="proof-code">
-              Code on GitHub ·{' '}
-              <a href={profile.links.github} class="proof-account">
-                {profile.links.github.replace(/^https:\/\//, '')}
-              </a>
-            </h3>
-            <ul class="repos">
-              {repos.map((r) => (
-                <li class="repo reveal">
-                  <h4 class="title repo-name">
-                    <a href={r.url} class="target">
-                      {r.name}
-                      <span aria-hidden="true"> ↗</span>
-                    </a>
-                  </h4>
-                  {r.line && <p class="repo-line">{r.line}</p>}
-                  <p class="mono muted repo-meta">
-                    {[r.language, pushedOn(r.pushed), r.archived && 'Archived'].filter(Boolean).join(' · ')}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <ul class="repos">
+            {repos.map((r) => (
+              <li class="repo glass enter" data-lit>
+                <h3 class="repo-name">
+                  <a href={r.url} class="card-link">
+                    {r.name}
+                    <span aria-hidden="true"> ↗</span>
+                  </a>
+                </h3>
+                {r.line && <p class="repo-line">{r.line}</p>}
+                <p class="mono muted repo-meta">
+                  {[r.language, pushedOn(r.pushed), r.archived && 'Archived'].filter(Boolean).join(' · ')}
+                </p>
+              </li>
+            ))}
+          </ul>
         )}
         {quotes.length > 0 && (
-          <section class="proof-part" aria-labelledby="proof-words">
-            <h3 class="label proof-kicker" id="proof-words">
-              Recommendations
-            </h3>
-            <div class="quotes">
-              {quotes.map((e) => (
-                <Quote endorsement={e} />
-              ))}
-            </div>
-            <p class="mono all-recs">
-              <a href={recommendations} class="target">
-                See all recommendations on LinkedIn ↗
-              </a>
-            </p>
-          </section>
+          <div class="quotes">
+            {quotes.map((e) => (
+              <figure class="quote glass enter">
+                <blockquote>
+                  <p>“{e.data.quote}”</p>
+                </blockquote>
+                <figcaption class="mono muted">
+                  {[`${e.data.role}, ${e.data.employer}`, e.data.relationship].filter(Boolean).join(' · ')} ·{' '}
+                  <a href={e.data.source_url} class="target">Read on LinkedIn ↗</a>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+        {quotes.length > 0 && (
+          <p class="mono all-recs">
+            <a href={recommendations} class="target">See all recommendations on LinkedIn ↗</a>
+          </p>
         )}
       </MarginRow>
     )
   }
 
-  <MarginRow index={5} ruled id="capabilities" hideLabel>
-    <Fragment slot="label">Capabilities</Fragment>
-    <h2 class="visually-hidden">Capabilities</h2>
-    <ProofGrid skills={skills} work={work} />
-  </MarginRow>
-
-  <MarginRow index={6} ruled id="principles" hideLabel>
+  <MarginRow index={6} id="principles" hideLabel>
     <Fragment slot="label">Principles</Fragment>
-    <h2 class="visually-hidden">Principles</h2>
-    <ol class="list principles">
+    <h2 class="section-title">How I <span class="lit">work</span>.</h2>
+    <ol class="principles">
       {
         principles.map((p, i) => (
-          <li class="principle reveal">
-            <span class="mono muted tabular">{String(i + 1).padStart(2, '0')}</span>
-            <div>
-              <h3 class="title principle-title">{p.data.title}</h3>
-              <p>{p.data.body}</p>
-            </div>
+          <li class="principle glass enter" data-lit>
+            <span class="principle-no lit tabular" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="principle-title">{p.data.title}</h3>
+            <p>{p.data.body}</p>
           </li>
         ))
       }
     </ol>
   </MarginRow>
 
-  <MarginRow index={7} ruled id="contact" hideLabel headed>
+  <MarginRow index={7} id="contact" hideLabel headed>
     <Fragment slot="label">Contact</Fragment>
-    <div class="contact reveal">
+    <div class="contact glass">
       <div class="contact-main">
-        <h2 class="display ask">Hiring for a role? Tell me about it.</h2>
+        <h2 class="display ask">Hiring for a role? <span class="lit">Tell me about it.</span></h2>
         <p class="ask-sub">Email is the fastest way to reach me. Project enquiries are welcome too.</p>
         <ContactForm email={profile.email} />
       </div>
@@ -265,281 +250,198 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
 </Base>
 
 <style>
+  /* ── Hero ───────────────────────────────────────────────── */
   .hero {
-    padding-top: var(--space-8);
-    padding-bottom: var(--space-4);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: min(92vh, 980px);
+    padding-block: clamp(40px, 7vw, 96px) var(--space-8);
+  }
+
+  .open {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-3);
+    min-height: 34px;
+    padding: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-6);
+    border: 1px solid var(--glass-line);
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    font: 500 var(--type-mono)/1.3 var(--font-mono);
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  .live-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 12px var(--signal);
   }
 
   .hero :global(.headline) {
     font-size: var(--type-display);
-    max-width: 20ch;
+    line-height: 0.94;
+    /* The letters cast a little of the signal's light. */
+    text-shadow: 0 0 44px color-mix(in srgb, var(--signal) 30%, transparent);
   }
 
-  .identity {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-4);
-    margin-top: 28px;
-    font-family: var(--font-display);
-    font-stretch: 80%;
-    line-height: 1.1;
-  }
-
-  .identity-name {
-    font-size: var(--type-subhead);
-    font-weight: 700;
-  }
-
-  .identity-title {
-    font-size: var(--type-lead-fluid);
-    font-weight: 500;
-    color: var(--ink-2);
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    margin-top: var(--space-8);
   }
 
   .lede {
-    margin-top: 28px;
-  }
-
-  .where {
-    margin-top: var(--space-5);
-  }
-
-  .identity-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    margin-top: 28px;
-  }
-
-  .identity-row .identity {
-    margin-top: 0;
-  }
-
-  .identity-row :global(.face) {
-    flex: 0 0 88px;
-  }
-
-  .facts {
-    margin-top: 28px;
-    max-width: 36em;
-  }
-
-  .fact-list {
-    margin: 0;
-    border-top: 1.5px solid var(--ink);
-  }
-
-  .fact-list > div {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: var(--space-3);
-    align-items: baseline;
-    padding: var(--space-3) 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .fact-list dd {
-    margin: 0;
-    font-size: var(--type-ui);
+    max-width: 34em;
+    font-size: var(--type-lead);
     line-height: 1.45;
-  }
-
-  .fact-list a {
-    overflow-wrap: anywhere;
-  }
-
-  .checked {
-    margin-top: var(--space-3);
-    font-size: var(--type-mono-s);
-  }
-
-  .hero :global(.call) {
-    margin-top: var(--space-7);
-  }
-
-  .hero :global(.strip) {
-    margin-top: var(--space-7);
-  }
-
-  /* The wave may widen a line a little; it must never widen the page. */
-  .hero {
-    overflow-x: clip;
-  }
-
-  /* Wide screens: the illustrative call sits beside the introduction, and the facts
-     run as one band beneath them. */
-  @media (min-width: 1100px) {
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-      /* The call is taller than the introduction: the last text row takes the slack. */
-      grid-template-rows: auto auto auto auto 1fr;
-      column-gap: var(--space-9);
-    }
-
-    .hero :global(.headline) {
-      grid-column: 1 / -1;
-      grid-row: 1;
-    }
-
-    .identity-row,
-    .actions,
-    .lede,
-    .where {
-      grid-column: 1;
-    }
-
-    .identity-row {
-      grid-row: 2;
-    }
-
-    .actions {
-      grid-row: 3;
-    }
-
-    .lede {
-      grid-row: 4;
-    }
-
-    .where {
-      grid-row: 5;
-    }
-
-    .hero :global(.call) {
-      grid-column: 2;
-      grid-row: 2 / 6;
-      align-self: start;
-    }
-
-    .facts {
-      grid-column: 1 / -1;
-      grid-row: 6;
-      max-width: none;
-      margin-top: var(--space-7);
-    }
-
-    .hero :global(.strip) {
-      grid-column: 1 / -1;
-      grid-row: 7;
-    }
-
-    .fact-list {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: var(--space-7);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .fact-list > div {
-      grid-template-columns: minmax(0, 1fr);
-      align-content: start;
-      gap: 2px;
-      border-bottom: 0;
-    }
+    color: var(--ink);
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    margin-top: var(--space-5);
+    margin-top: var(--space-6);
   }
 
-  .action {
-    display: inline-flex;
+  .identity-row {
+    display: flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 var(--space-5);
-    border: 1px solid var(--ink);
-    border-radius: var(--radius-pill);
-    color: var(--ink);
-    font: 500 var(--type-mono) var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    text-decoration: none;
+    gap: var(--space-4);
+    margin-top: var(--space-7);
   }
 
-  .action.primary {
-    border-color: var(--signal);
-    background: var(--signal);
-    color: var(--signal-ink);
+  .identity-row :global(.face) {
+    flex: 0 0 64px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--glass-line);
+    background: var(--glass);
+    box-shadow: 0 0 24px color-mix(in srgb, var(--cool) 35%, transparent);
   }
 
-  /* The primary action is the one coral fill on the page; the others invert ink and ground. */
-  @media (hover: hover) {
-    .action:hover {
-      background: var(--ink);
-      color: var(--bg);
+  .identity {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .identity-name {
+    font: 700 var(--type-lead)/1.1 var(--font-display);
+    font-stretch: 80%;
+  }
+
+  /* The panel floats beside the introduction and carries the machine's light. */
+  .hero :global(.call) {
+    align-self: start;
+    box-shadow:
+      0 40px 90px -50px var(--cool),
+      0 0 0 1px color-mix(in srgb, var(--cool) 22%, transparent);
+  }
+
+  @media (min-width: 1101px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+      gap: var(--space-10);
+      align-items: start;
     }
 
-    .action.primary:hover {
-      border-color: var(--ink);
-      background: var(--ink);
-      color: var(--bg);
+    .hero :global(.call) {
+      transform: perspective(1400px) rotateY(-5deg) rotateX(2deg);
+      transform-origin: left center;
+      transition: transform var(--motion-slow) var(--ease-out);
+    }
+
+    .hero :global(.call:hover),
+    .hero :global(.call:focus-within) {
+      transform: none;
     }
   }
 
-  .action:active {
-    outline: 2px solid var(--ink);
-    outline-offset: -2px;
+  .facts {
+    margin: var(--space-8) 0 0;
+    padding: var(--space-5) var(--space-6);
   }
 
-  .action.primary:active {
-    outline: 2px solid var(--signal-ink);
-    outline-offset: -2px;
+  .fact-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4) var(--space-7);
+    margin: 0;
   }
 
+  .facts dd {
+    margin: var(--space-1) 0 0;
+    font-size: var(--type-ui);
+    line-height: 1.45;
+  }
+
+  .facts a {
+    overflow-wrap: anywhere;
+  }
+
+  .checked {
+    margin-top: var(--space-4);
+    font-size: var(--type-mono-s);
+  }
+
+  @media (min-width: 901px) {
+    .fact-list {
+      grid-template-columns: 1.6fr 0.6fr 1fr;
+    }
+  }
+
+  /* ── Figures ────────────────────────────────────────────── */
   .figures {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: -28px 0 0;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-4);
+    margin: 0;
   }
 
-  /* Stat labels in sentence case: they're facts people scan, not metadata. */
+  .figure-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-7) var(--space-6);
+  }
+
+  /* The label comes first in the markup (a term, then its value); the value shows first. */
+  .figure-value {
+    order: -1;
+    margin: 0;
+    align-self: flex-start;
+    font: 800 var(--type-display)/0.95 var(--font-display);
+    font-stretch: 74%;
+    letter-spacing: -0.02em;
+  }
+
   .fig-label {
-    font-size: var(--type-small);
+    font-size: var(--type-body-s);
     line-height: 1.4;
     color: var(--ink-2);
   }
 
-  .figures > div {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: 28px var(--space-5) var(--space-7);
-    border-right: 1px solid var(--line);
-  }
-
-  .figures > div:first-child {
-    padding-left: 0;
-  }
-
-  .figures > div:last-child {
-    border-right: 0;
-  }
-
-  .figures dd.display {
-    order: -1;
-    font-size: var(--type-display-s);
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  /* Each figure links to the case study behind it; the link covers the cell. */
-  .figure-cell {
-    position: relative;
-  }
-
   .fig-source {
-    margin-top: auto;
+    margin: var(--space-2) 0 0;
     font-size: var(--type-mono-s);
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
 
   .fig-link {
-    color: var(--accent);
+    color: var(--cool);
     text-decoration: none;
   }
 
@@ -547,306 +449,263 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     content: '';
     position: absolute;
     inset: 0;
+    border-radius: inherit;
   }
 
-  @media (hover: hover) {
-    .figure-cell:has(.fig-link:hover) .fig-link {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
+  /* ── Work ───────────────────────────────────────────────── */
+  .work-list {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-8);
   }
 
-  .fig-link:focus-visible {
-    outline: none;
-  }
-
-  .figure-cell:has(.fig-link:focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
-  .list {
-    margin-top: -8px;
-  }
-
-  .principles {
-    padding: 0;
+  /* ── Experience ─────────────────────────────────────────── */
+  .roles {
+    position: relative;
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-8) 0 0;
+    padding: 0 0 0 var(--space-7);
     list-style: none;
   }
 
-  .proof-kicker {
-    margin: 0;
-    padding: var(--space-1) 0 var(--space-2);
-  }
-
-  .proof-account {
-    color: var(--ink);
-    text-underline-offset: 3px;
-    text-transform: none;
-    letter-spacing: 0;
-  }
-
-  .repos {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .proof-part + .proof-part {
-    margin-top: var(--space-7);
-  }
-
-  .quotes {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-    padding-top: var(--space-2);
-  }
-
-  .all-recs {
-    margin-top: var(--space-3);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .all-recs a {
-    color: var(--ink);
-  }
-
-  .repo {
-    display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    grid-template-areas: 'name line' 'name meta';
-    gap: var(--space-1) var(--space-5);
-    align-items: baseline;
-    padding: var(--space-4) 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .repo-name {
-    grid-area: name;
-    margin: 0;
-    font-size: var(--type-title-s);
-  }
-
-  .repo-name a {
-    text-decoration-thickness: 1px;
-    text-underline-offset: 5px;
-  }
-
-  .repo-line {
-    grid-area: line;
-    max-width: 40em;
-    font-size: var(--type-body);
-    line-height: 1.45;
-  }
-
-  .repo-meta {
-    grid-area: meta;
-    font-size: var(--type-mono-s);
-  }
-
-  /* Principles at pull-quote scale: each one a statement, not a list item. */
-  .principle {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: var(--space-5);
-    align-items: baseline;
-    padding: var(--space-8) 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .principle-title {
-    font-size: var(--type-heading);
-    line-height: 1.02;
-    max-width: 22ch;
-  }
-
-  .principle p {
-    margin-top: var(--space-4);
-    font-size: var(--type-body-l);
-    line-height: 1.5;
-    max-width: 36em;
-  }
-
-  .more {
-    display: inline-block;
-    margin-top: var(--space-4);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  /* One lit line down the years. */
+  .roles::before {
+    content: '';
+    position: absolute;
+    top: var(--space-4);
+    bottom: var(--space-4);
+    left: 7px;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, var(--signal), var(--mid), var(--cool), transparent);
+    box-shadow: 0 0 14px var(--mid);
   }
 
   .role {
-    scroll-margin-top: 80px;
-    display: grid;
-    grid-template-columns: 96px 150px minmax(0, 1fr);
-    gap: var(--space-5);
+    position: relative;
+    scroll-margin-top: 88px;
+  }
+
+  .role-dot {
+    position: absolute;
+    top: var(--space-6);
+    left: calc(-1 * var(--space-7));
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid var(--cool);
+    background: var(--bg);
+    box-shadow: 0 0 12px var(--cool);
+  }
+
+  .role:first-child .role-dot {
+    border-color: var(--signal);
+    background: var(--signal);
+    box-shadow: 0 0 16px var(--signal);
+  }
+
+  .role-card {
+    padding: var(--space-5) var(--space-6);
+  }
+
+  .role-meta {
+    display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    padding: var(--space-4) 0;
-    border-bottom: 1px solid var(--line);
+    gap: var(--space-3);
+    color: var(--ink-2);
+    font-size: var(--type-mono);
   }
 
   .role-org {
-    font-size: var(--type-small);
-    font-weight: 600;
-  }
-
-  .role p {
-    font-size: var(--type-body);
-    line-height: 1.45;
+    font: 600 var(--type-ui) var(--font-body);
+    color: var(--cool);
   }
 
   .role-title {
-    font-weight: 600;
+    margin-top: var(--space-2);
+    font: 700 var(--type-title-s)/1.1 var(--font-display);
+    font-stretch: 80%;
   }
 
+  .role-line {
+    max-width: 52em;
+    margin-top: var(--space-2);
+    font-size: var(--type-body-s);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .more {
+    margin-top: var(--space-6);
+  }
+
+  /* ── Capabilities ───────────────────────────────────────── */
+  :global(#capabilities .caps) {
+    margin-top: var(--space-8);
+  }
+
+  /* ── Proof ──────────────────────────────────────────────── */
+  .repos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .repo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-6);
+  }
+
+  .repo-name {
+    font: 700 var(--type-title-s)/1.1 var(--font-display);
+    font-stretch: 80%;
+  }
+
+  .card-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .repo-line {
+    font-size: var(--type-ui);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .repo-meta {
+    margin-top: auto;
+    font-size: var(--type-mono-s);
+  }
+
+  .quotes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  .quote {
+    margin: 0;
+    padding: var(--space-7);
+  }
+
+  .quote blockquote {
+    margin: 0;
+  }
+
+  .quote blockquote p {
+    font-size: var(--type-lead);
+    line-height: 1.4;
+  }
+
+  .quote figcaption {
+    margin-top: var(--space-4);
+    font-size: var(--type-mono-s);
+  }
+
+  .all-recs {
+    margin-top: var(--space-5);
+    font-size: var(--type-mono);
+  }
+
+  /* ── Principles ─────────────────────────────────────────── */
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: var(--space-4);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .principle {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-7);
+  }
+
+  .principle-no {
+    align-self: flex-start;
+    font: 800 var(--type-title-l)/1 var(--font-display);
+    font-stretch: 76%;
+  }
+
+  .principle-title {
+    font: 700 var(--type-title-m)/1.05 var(--font-display);
+    font-stretch: 78%;
+    text-wrap: balance;
+  }
+
+  .principle p {
+    font-size: var(--type-body-s);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  /* ── Contact ────────────────────────────────────────────── */
   .contact {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-7);
-    padding: var(--space-4) 0 var(--space-6);
+    gap: var(--space-8);
+    padding: clamp(24px, 4vw, 56px);
+    box-shadow:
+      0 50px 120px -60px var(--signal),
+      inset 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent);
   }
 
-  /* Wide screens: email and profiles beside the form instead of an empty half. */
-  @media (min-width: 1100px) {
-    .contact {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr);
-      gap: 48px;
-    }
-
-    .contact-side {
-      padding-top: var(--space-2);
-    }
-  }
-
-  /* The closing statement: the page's last word, set near the headline's scale. */
   .ask {
     font-size: var(--type-display-m);
-    line-height: 0.98;
-    max-width: 14ch;
+    max-width: 12ch;
   }
 
   .ask-sub {
-    margin-top: var(--space-5);
-    max-width: 36em;
+    margin: var(--space-4) 0 var(--space-6);
     font-size: var(--type-body-l);
+    color: var(--ink-2);
   }
 
-  /* The P.S.: a quiet last row after the sign-off, its label in the margin's red. */
-  :global(.ps-row > .mar) {
-    color: var(--signal);
-    font-weight: 500;
-  }
-
-  :global(.ps-row > .body) {
-    padding-bottom: var(--space-6);
+  @media (min-width: 901px) {
+    .contact {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
   }
 
   .ps {
     display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
     align-items: baseline;
-    gap: var(--space-2) 48px;
+    gap: var(--space-4) var(--space-8);
+    color: var(--ink-2);
   }
 
   .ps-text {
-    flex: 1 1 520px;
-    max-width: 38em;
-    font-size: var(--type-body-m);
-    line-height: 1.5;
-    text-wrap: pretty;
+    max-width: 44em;
   }
 
   .ps-shop {
-    font-weight: 600;
-  }
-
-  .ps-text a {
-    white-space: nowrap;
+    color: var(--ink);
   }
 
   .ps-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--accent);
+    color: var(--cool);
+    font-size: var(--type-mono);
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    text-underline-offset: 4px;
-    white-space: nowrap;
-  }
-
-  @media (max-width: 900px) {
-    .hero {
-      padding-top: var(--space-2);
-    }
-
-    .figures {
-      margin-top: 0;
-    }
-
-    .figures > div {
-      padding: var(--space-5) var(--space-4) var(--space-5) 0;
-    }
-
-    .figures > div + div {
-      padding-left: var(--space-4);
-    }
-
-    .role {
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: var(--space-2) var(--space-4);
-    }
-
-    .role p {
-      grid-column: 1 / -1;
-      font-size: var(--type-body-s);
-    }
-
-    .repo {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'name' 'line' 'meta';
-    }
-
-  }
-
-  /* Narrow phones: the two hero buttons share the row equally. */
-  @media (max-width: 480px) {
-    .actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .action {
-      justify-content: center;
-      padding: 0 var(--space-2);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .figures {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .figures > div,
-    .figures > div + div {
-      padding: var(--space-4) 0;
-      border-right: 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .figures > div:last-child {
-      border-bottom: 0;
-    }
-
-    .principle {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-2);
-      padding: var(--space-7) 0;
-    }
-
-    .principle-title {
-      font-size: var(--type-title-m);
-    }
   }
 </style>

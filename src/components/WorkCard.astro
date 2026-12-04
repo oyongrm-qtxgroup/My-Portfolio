@@ -1,0 +1,144 @@
+---
+// A project on the home page (docs/VOICEPRINT.md, second pass): a glass panel with the
+// project's animated picture beside what it is. The title is the link; its hit area
+// covers the whole card.
+import Stamp from './Stamp.astro';
+import ProjectVisual from './ProjectVisual.astro';
+import type { Work } from '../lib/content';
+
+interface Props {
+  work: Work;
+  index: number;
+}
+
+const { work, index } = Astro.props;
+const w = work.data;
+---
+
+<article class="work-card glass enter" data-lit>
+  <div class="text">
+    <p class="meta">
+      <span class="mono">No. {w.no}</span>
+      <Stamp status={w.status} index={index} press={false} />
+      <span class="mono muted">{w.period}</span>
+    </p>
+    <h3 class="name">
+      <a href={`/work/${work.id}/`} class="card-link">{w.title}</a>
+    </h3>
+    <p class="line">{w.short}</p>
+    <ul class="stack">
+      {w.stack.slice(0, 5).map((s) => <li class="chip">{s}</li>)}
+    </ul>
+    <p class="go" aria-hidden="true">Read the case study <span class="arrow">→</span></p>
+  </div>
+  <ProjectVisual id={work.id} class="picture" />
+</article>
+
+<style>
+  .work-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: clamp(20px, 3.4vw, 44px);
+    overflow: hidden;
+    transition:
+      transform var(--motion-base) var(--ease-out),
+      border-color var(--motion-base) ease;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--ink-2);
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-stretch: 76%;
+    font-weight: 800;
+    font-size: var(--type-display-s);
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+  }
+
+  .card-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .line {
+    max-width: 30em;
+    font-size: var(--type-body-l);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .go {
+    margin-top: auto;
+    color: var(--cool);
+    font: 600 var(--type-ui) var(--font-body);
+  }
+
+  .arrow {
+    display: inline-block;
+    transition: transform var(--motion-fast) ease;
+  }
+
+  .work-card :global(.picture) {
+    min-width: 0;
+    border-radius: var(--space-3);
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    border: 1px solid var(--glass-line);
+    padding: var(--space-3);
+  }
+
+  @media (hover: hover) {
+    .work-card:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--cool) 55%, transparent);
+    }
+
+    .work-card:hover .arrow {
+      transform: translateX(6px);
+    }
+  }
+
+  @media (min-width: 901px) {
+    .work-card {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: var(--space-9);
+    }
+
+    /* Every other card puts its picture first. */
+    .work-card:nth-of-type(even) .text {
+      order: 2;
+    }
+  }
+</style>
