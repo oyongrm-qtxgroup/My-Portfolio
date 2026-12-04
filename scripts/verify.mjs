@@ -435,7 +435,10 @@ try {
         failures.push('motion: the switch did not pause motion');
       const paused = await p.evaluate(() => getComputedStyle(document.querySelector('.aurora i')).animationPlayState);
       if (paused !== 'paused') failures.push(`motion: the background light is ${paused} after pausing`);
-      await p.reload({ waitUntil: 'networkidle' });
+      // Not networkidle: the footer is on screen now, so the contact form's spam check
+      // has loaded, and on a real network it keeps talking. The choice is applied by an
+      // inline script before the first paint, so the load event is late enough.
+      await p.reload({ waitUntil: 'load' });
       if ((await state()) !== 'off') failures.push('motion: the paused choice did not survive a reload');
     }
     await ctx.close();
