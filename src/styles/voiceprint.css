@@ -83,6 +83,7 @@ body {
 
 /* Motion can be paused from the footer (and is off under reduced motion). */
 :root[data-motion='off'] .aurora i,
+:root[data-motion='off'] .viz *,
 :root[data-motion='off'] [data-loop] {
   animation-play-state: paused !important;
 }

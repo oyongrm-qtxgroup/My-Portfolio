@@ -5,7 +5,7 @@ import WorkCard from '../components/WorkCard.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Years from '../components/Years.astro';
 import Portrait from '../components/Portrait.astro';
-import CallPanel from '../components/CallPanel.astro';
+import BuildPanel from '../components/BuildPanel.astro';
 import VoiceField from '../components/VoiceField.astro';
 import WaveHeadline from '../components/WaveHeadline.astro';
 import CapabilityGrid from '../components/CapabilityGrid.astro';
@@ -69,7 +69,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
           </p>
         </div>
       </div>
-      <CallPanel class="call" />
+      <BuildPanel skills={skills} class="call" />
     </div>
     <!-- Who, available for what, when and how to reach: one glanceable band. -->
     <dl class="facts glass">
@@ -339,7 +339,7 @@ const jsonLd = homeGraph(Astro.site!, profile, roles, skills);
     font-stretch: 80%;
   }
 
-  /* The call floats beside the introduction and carries the machine's light. */
+  /* The panel floats beside the introduction and carries the machine's light. */
   .hero :global(.call) {
     align-self: start;
     box-shadow:
