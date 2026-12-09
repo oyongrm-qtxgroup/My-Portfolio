@@ -3,9 +3,13 @@
 // `npx astryx theme add`) and the site's fonts, which the Voiceprint theme names.
 //
 // The outermost AstryxRoot on a page is Astryx's root Theme: it sets `data-theme` and
-// `data-astryx-theme` on <html>. Base.astro uses `data-theme` for the site's own
-// light and dark, so do not put Astryx parts on a page that uses Base.astro without
-// settling that first (src/pages/astryx-preview.astro is a page of its own for now).
+// `data-astryx-theme` on <html>, and removes them when it unmounts (ClientRouter
+// navigation). Base.astro uses `data-theme` for the site's own light and dark. Agreed
+// with the owner (9 Dec 2026): before the first Astryx part goes on a page that uses
+// Base.astro, rename the site's own attribute (Base.astro, src/design/tokens.ts,
+// src/styles/base.css) so Astryx can own `data-theme`. Until then, Astryx stays on a
+// page of its own (src/pages/astryx-preview.astro). The theme's look was approved the
+// same day.
 import '@astryxdesign/core/reset.css';
 import '@astryxdesign/core/astryx.css';
 import '../../styles/fonts.css';
