@@ -30,11 +30,16 @@ const italic = [/<em\b/i, /(?<![*\w])\*(?![\s*])[^*\n]+?(?<![\s*])\*(?![*\w])/];
 const isContent = (file) => /src\/content\/.+\.(mdx?|ya?ml)$/.test(file);
 // Scales and breakpoints (DESIGN_PLAN Step 18): type sizes come from the tokens, and
 // every width query uses a named breakpoint (the value, or one above it for min-width).
-// Share cards (1200 px images) and print (points) size themselves.
-const isStyled = (file) => /\.(astro|css)$/.test(file) && !/og\/\[slug\]|print\.css$/.test(file);
+// Share cards (1200 px images) and print (points) size themselves. The Astryx theme's
+// CSS in src/themes is built by `npm run astryx:theme` from the same tokens, and is
+// checked there (its --check), not here. `(^|\/)print.css` names the file itself: a bare
+// `print\.css$` also matched voiceprint.css, the site's main stylesheet.
+const isGenerated = (file) => /src\/themes\/.+\.css$/.test(file);
+const isStyled = (file) => /\.(astro|css)$/.test(file) && !/og\/\[slug\]|(^|\/)print\.css$/.test(file) && !isGenerated(file);
 // Colours come from src/design/tokens.ts. The CV's print block and the share cards
 // carry their own (paper and ink for the PDF; fixed 1200 px images).
-const isTokenColoured = (file) => /\.(astro|css)$/.test(file) && !/og\/\[slug\]|print\.css$|pages\/cv\.astro$/.test(file);
+const isTokenColoured = (file) =>
+  /\.(astro|css)$/.test(file) && !/og\/\[slug\]|(^|\/)print\.css$|pages\/cv\.astro$/.test(file) && !isGenerated(file);
 const literalColour = /#[0-9a-fA-F]{3,8}\b(?![\w-])|\brgba?\(|\bhsla?\(/;
 const literalSize = /\bfont(-size)?\s*:[^;{}]*?(?<![\w-])\d+(\.\d+)?px/;
 const widths = new Set(Object.values(breakpoints).flatMap((v) => [v, v - 1, v + 1]));

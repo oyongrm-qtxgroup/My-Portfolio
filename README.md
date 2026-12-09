@@ -26,6 +26,7 @@ npm run build          # static build into dist/
 npm run check          # type check
 npm run lint:design    # fail on colours or type sizes outside the tokens, and on buzzwords
 npm run lint:denylist  # fail on confidential names (DENYLIST env var)
+npm run astryx:theme   # after changing src/design/tokens.ts: rebuild the Astryx theme (src/themes/voiceprint); --check only compares
 npm run verify         # after build: axe + layout checks + screenshots: npm run verify -- ./shots
 npm run cv:pdf         # after build: render public/raymundo-oyong-cv.pdf, then build again to ship it
 npm run og             # after build: render the share images into public/og, then build again

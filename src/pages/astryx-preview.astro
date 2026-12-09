@@ -1,0 +1,24 @@
+---
+// A look at the Astryx theme (src/themes/voiceprint) before Astryx goes on real pages.
+// A page of its own rather than Base.astro (see src/components/astryx/AstryxRoot.tsx);
+// not linked from the site, not in the sitemap, and kept out of search results.
+import ThemePreview from '../components/astryx/ThemePreview';
+// Preloaded as Base.astro does: fonts.css shows Archivo only if it is there for the first paint.
+import archivoLatin from '../assets/fonts/archivo-subset.woff2?url';
+import monoLatin from '../assets/fonts/plex-mono-400-subset.woff2?url';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
+    <title>Astryx theme preview</title>
+  </head>
+  <body>
+    <ThemePreview client:load />
+  </body>
+</html>

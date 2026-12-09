@@ -17,6 +17,8 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run lint:design
+      # The Astryx theme's copy of the colour tokens must match src/design/tokens.ts.
+      - run: npm run astryx:theme -- --check
       - run: npm run build
         env:
           ASTRO_TELEMETRY_DISABLED: 1
